@@ -1,0 +1,123 @@
+/* What's new, shortcuts, flashcards, practice project, sources. */
+const H = 'https://help.autodesk.com/cloudhelp/2027/ENU/Revit-WhatsNew/files/GUID-';
+/* [release, area, title, why it matters to a structural engineer, lesson, official page] */
+window.WHATSNEW = [
+ ['2027', 'Concrete', 'Dedicated Concrete tab', 'Reinforcement tools moved here from the Structure tab. They still appear on the contextual tab of a selected host.', 'A3', '63DC1F33-8971-4815-9DB2-FDD22E0EDF04'],
+ ['2027', 'Concrete', 'Custom spacing in rebar sets', 'One formula gives several spacing zones in a single set, for example 10x100; ?x200; 10x100.', 'D3', '270F08C4-E810-4725-8455-526356FB572B'],
+ ['2027', 'Concrete', '3D path rebar distribution', 'Distributes one shape along 3D host edges, for curved bridges and tunnels.', 'D4', '82725F12-F6CB-418E-BC29-7287B8E42615'],
+ ['2027', 'Concrete', 'Main bars driven by stirrups', 'Longitudinal bars follow an existing stirrup set or spiral and update with it.', 'D2', '5F9F2F4F-ADA0-4485-AD93-BE7D8A86AF53'],
+ ['2027', 'Concrete', 'Free form rebar splicing', 'Straight, optionally staggered splices along lines you select.', 'D4', '91502285-A4AF-48B3-BC8E-36D1D47255D3'],
+ ['2027', 'Concrete', 'Automatic rebar mass', 'Every bar reports its mass for schedules, tags and carbon estimates.', 'D5', '65698C02-80A3-45F6-A712-2FF60893FA38'],
+ ['2027', 'Concrete', 'Automatic concrete section properties', 'Properties of common concrete framing shapes are calculated from the geometry. You can override them.', 'C1', '0414F62C-E1D0-4580-9AA0-37E4CCEDD719'],
+ ['2027', 'Documentation', 'Rule-based numbering', 'One central tool numbers rebar and other model elements. It replaces the old rebar numbering.', 'G3', 'B0BC7A1A-1EE8-4034-9793-98D627119B90'],
+ ['2027', 'Analysis', 'Analytical model updates', 'The automation follows physical changes, including openings, and leaves pinned elements alone.', 'F2', 'B5B67AD3-F220-40D0-B3F5-D413700C438D'],
+ ['2027', 'Analysis', 'Core layer thickness for panels', 'Finishes no longer have to count in the analytical thickness of slabs and walls.', 'F2', '2D0C6F22-7CAF-4E7F-AA03-ECF72D769E81'],
+ ['2027', 'Analysis', 'Cladding panels', 'Panels that carry wind and snow to the frame without over-constraining it.', 'F4', '27198785-D90E-43F4-B213-573EC6D158F8'],
+ ['2027', 'Analysis', 'Split analytical panels', 'Split along lines, levels, grids, members or edges. Loads are re-hosted.', 'F2', '28333DF8-2AF9-4BFA-B42A-C6E567699F6A'],
+ ['2027', 'Analysis', 'Floor panel alignment', 'Floor panels align to their supports, with control over balconies.', 'F2', 'D75A0F48-6669-47B1-B04C-198CAF61BB71'],
+ ['2027', 'Analysis', 'Node hosting control', 'Choose whether connected elements move together or independently.', 'F2', 'D7169414-E34E-4805-8FC8-E83571646EF5'],
+ ['2027', 'Analysis', 'Boundary conditions anywhere', 'Place supports at any position on the host. They follow it when it moves.', 'F3', 'B41B5349-A502-4C34-A52F-2331AF5CEE85'],
+ ['2027', 'Analysis', 'Boundary conditions in documents', 'Supports can be tagged, filtered and scheduled, with your own parameters.', 'F3', 'C6B794E1-D817-4C01-8DBA-B298C7CDB49D'],
+ ['2027', 'Analysis', 'Exact load and support positions', 'Temporary dimensions and snaps while placing or adjusting.', 'F3', 'F3817D63-B084-496D-A48A-6655E51297CA'],
+ ['2027', 'Analysis', 'Find assigned loads and supports', 'Select an element to find its loads, or a load to find its element.', 'F3', '0A7E5608-EB1C-4CCC-8972-4777F0048C34'],
+ ['2027', 'Steel', 'Consistent steel shape behaviour', 'Members with void cuts work with steel connections and modifiers.', 'E1', '93F4E19A-A503-4B2A-A776-1AC84DB20666'],
+ ['2027', 'General', 'Autodesk Assistant', 'Ask for help, query the model, or run some tasks in plain language.', 'H5', '68D8FE6D-C5B0-4503-AE27-02C715BAC25B'],
+ ['2027', 'General', 'Revit Public MCP Server (Tech Preview)', 'Lets AI models use Revit tools to find, read and edit elements.', 'H5', '97697CBF-0E11-484E-96E5-4277E3E8D61F'],
+ ['2027', 'General', 'Carbon data on materials', 'A Carbon tab with database, category and coefficient, mapped to EC3.', 'H5', 'BBC1DB64-AFF2-4D86-8EBC-67D2DAAFBD55'],
+ ['2027', 'General', '.NET 10', 'Add-ins may need an update. Check with vendors before you upgrade.', 'H4', '8D7A4715-EAF8-4BD1-BE78-061F900D0BCE'],
+ ['2027.1', 'Concrete', 'Rebar placement in 3D views', 'Place standard shapes directly on highlighted host faces in 3D.', 'D2', 'AF4DC26C-B385-4F80-8BCF-58FCDF01C9A1'],
+ ['2027.1', 'Analysis', 'Analytical elements at grids', 'Create analytical columns, beams and walls from grid lines.', 'F2', 'B888AFE8-9B4A-4665-A5DE-2D2BD5ECB950'],
+ ['2027.1', 'Analysis', 'Redesigned Results Explorer', 'Clearer review of analysis results inside Revit.', 'F5', null],
+ ['2027.1', 'Steel', 'Member extension control', 'Extension handles work on members that have connections.', 'E2', '4E283E08-D557-4D8C-8C83-83C8D86B15BA'],
+ ['2027.1', 'Steel', 'Annotation quality for steel', 'Dimensions and hidden lines survive the move to fabrication level.', 'E2', '40270DFE-F318-4700-A764-4590DE962EE0'],
+ ['2027.2', 'Concrete', 'Presentation of spliced sets', 'Show only the middle bars across a whole splice chain.', 'D4', '069E54BE-DCD7-40C1-B6BF-99F3460936F8'],
+ ['2027.2', 'Documentation', 'Tag by Example', 'Listed by Autodesk under 2027.2. Speeds up tagging.', 'G1', null],
+ ['2027.2', 'General', 'Assistant enhancements', 'Insights, recommended prompts and separate updates.', 'H5', 'E97A1CEE-567C-4DC4-A4F2-2FC13E28A401'],
+ ['2027.3', 'Steel', 'Stiffeners in custom connections', 'Custom steel connections can now include stiffeners.', 'E2', '610C564F-0DD5-4AE2-B43E-41A844F13504'],
+ ['2027.3', 'General', 'Assistant in Dynamo', 'Arrives with Dynamo 4.2.1 and helps to build graphs.', 'H5', null],
+ ['2027.4', 'General', 'Dynamo 4.2.2', 'Faster graph building with Assistant. No structural items are listed for 2027.4.', 'H5', 'C07CEC0B-0B56-45DA-91CF-7EDD2309E3C5']
+].map(r => ({ rel: r[0], area: r[1], t: r[2], d: r[3], lesson: r[4], url: r[5] ? H + r[5] + '.htm' : null }));
+
+window.SHORTCUTS = [
+ ['Build', [['CL', 'Structural column'], ['BM', 'Beam'], ['BR', 'Brace'], ['BS', 'Beam system'], ['SB', 'Structural floor'], ['WA', 'Wall'], ['FT', 'Wall foundation'], ['LL', 'Level'], ['GR', 'Grid'], ['RP', 'Reference plane']]],
+ ['Modify', [['AL', 'Align'], ['MV', 'Move'], ['CO', 'Copy'], ['RO', 'Rotate'], ['MM', 'Mirror, pick axis'], ['DM', 'Mirror, draw axis'], ['TR', 'Trim/extend to corner'], ['SL', 'Split element'], ['OF', 'Offset'], ['AR', 'Array'], ['MA', 'Match type'], ['CS', 'Create similar'], ['PN', 'Pin'], ['UP', 'Unpin'], ['DE', 'Delete'], ['MD', 'Modify (leave command)'], ['SA', 'Select all instances in project'], ['GP', 'Create group']]],
+ ['View', [['VG', 'Visibility/Graphics'], ['VR', 'View range'], ['ZE', 'Zoom to fit'], ['ZR', 'Zoom in region'], ['WT', 'Tile windows'], ['TL', 'Thin lines'], ['WF', 'Wireframe'], ['HL', 'Hidden line'], ['SD', 'Shaded'], ['BX', 'Selection box in 3D'], ['HI', 'Isolate element, temporary'], ['HH', 'Hide element, temporary'], ['HR', 'Reset temporary hide'], ['EH', 'Hide element in view'], ['RH', 'Reveal hidden elements']]],
+ ['Annotate and manage', [['DI', 'Aligned dimension'], ['TG', 'Tag by category'], ['TX', 'Text'], ['DL', 'Detail line'], ['EL', 'Spot elevation'], ['UN', 'Project units'], ['RL', 'Reload latest'], ['PP', 'Properties palette'], ['KS', 'Edit keyboard shortcuts']]]
+];
+
+/* [term, definition, lesson] */
+window.CARDS = [
+ ['Category', 'The top step of the hierarchy, fixed by Autodesk. It controls behaviour and visibility. Example: Structural Framing.', 'A2'],
+ ['Family', 'A parametric definition of a shape within a category. Example: W Shapes.', 'A2'],
+ ['Type', 'A named set of values in a family. Changing it affects every instance of that type.', 'A2'],
+ ['Instance', 'One placed element. Instance changes affect only what is selected.', 'A2'],
+ ['System family', 'A family that lives inside the project, such as walls, floors, levels and grids. It cannot be saved as a separate RFA file.', 'A2'],
+ ['Datum element', 'A level, grid or reference plane. It defines position but is not a physical part.', 'A2'],
+ ['Shared parameter', 'A parameter defined in an external file with a unique GUID. It can be used in both tags and schedules.', 'A5'],
+ ['Global parameter', 'A single project value that can drive many dimensions and constraints.', 'A5'],
+ ['Internal origin', 'The fixed zero point of the model. Keep the geometry close to it.', 'B1'],
+ ['Survey Point', 'Relates the model to real-world site coordinates.', 'B1'],
+ ['Copy/Monitor', 'Copies elements from a link and warns you when the original changes.', 'B2'],
+ ['View range', 'The top, cut, bottom and depth planes that decide what a plan shows, and how.', 'B3'],
+ ['View Depth', 'The lowest plane of the view range. Elements between Bottom and View Depth use the Beyond line style.', 'B3'],
+ ['View template', 'Saved view settings applied to many views. It locks the settings it controls.', 'B3'],
+ ['Depth vs Height', 'Column and wall option: Depth goes down from the current level, Height goes up.', 'C1'],
+ ['z Justification', 'Decides which part of a beam section sits on its reference line. Usually Top.', 'C2'],
+ ['Structural Usage', 'The role of a beam or wall, such as girder, joist, bearing or shear. Useful for filters.', 'C2'],
+ ['Beam system', 'A field of parallel beams controlled by a layout rule that recalculates when the bay changes.', 'C2'],
+ ['Core boundary', 'Separates structural layers from finishes in walls and floors. In 2027 the core can drive analytical thickness.', 'C3'],
+ ['Location line', 'The plane of a wall that stays fixed when the thickness changes.', 'C3'],
+ ['Shaft opening', 'One opening that cuts all floors, roofs and ceilings within its height.', 'C5'],
+ ['Switch Join Order', 'Changes which joined element is cut, and so who owns the overlapping volume.', 'C5'],
+ ['Rebar cover', 'The offset from a concrete face that bars are positioned against. Changing it does not move bars already placed inside.', 'D1'],
+ ['Rebar set', 'One element that represents many identical bars with a layout rule.', 'D3'],
+ ['Maximum Spacing rule', 'Revit works out the quantity so that spacing never exceeds your limit.', 'D3'],
+ ['"?" in a spacing formula', 'The variable zone of a custom spacing formula. It absorbs changes in length.', 'D3'],
+ ['3x100', 'Three spaces of 100 mm, which means four bars.', 'D3'],
+ ['Area reinforcement', 'A two-way mat, top and bottom, controlled as one object in a slab or wall.', 'D4'],
+ ['Morphed rebar', 'Free form transverse bars that change gradually between shapes along a member.', 'D4'],
+ ['Partition', 'A numbering bucket. Identical bars share a number only within the same partition.', 'D5'],
+ ['Reinforcement Mass', 'Total Bar Length x Bar Mass per Unit Length. Available for all bars in 2027.', 'D5'],
+ ['Generic connection', 'A symbol showing that a steel connection exists, without plates or bolts.', 'E1'],
+ ['Cope', 'Material removed from a flange or web for clearance.', 'E2'],
+ ['Analytical member', 'An independent line element for analysis: beam, column or general member.', 'F1'],
+ ['Analytical panel', 'An independent surface element for analysis: floor, wall or cladding.', 'F1'],
+ ['Physical to Analytical', 'The automation that creates and updates the analytical model from physical elements.', 'F2'],
+ ['Cladding role', 'New in 2027. A panel that passes load to the frame without over-constraining it.', 'F4'],
+ ['Load nature, case, combination', 'Nature is the kind of load, case is one named situation, and combination is a factored sum of cases.', 'F3'],
+ ['Drafting view', 'A 2D view with no link to the model. It never updates.', 'G1'],
+ ['Dependent view', 'A copy that stays tied to its parent. Used for matchline parts.', 'G1'],
+ ['Graphical Column Schedule', 'A drawn schedule of all columns by grid position and level.', 'G2'],
+ ['View filter', 'A rule that selects elements so that a view can colour or hide them.', 'G3'],
+ ['Phase', 'A stage in time. Demolish existing elements in a later phase, never delete them.', 'G3'],
+ ['Central model', 'The shared master file. Everyone works in local copies and synchronises.', 'H1'],
+ ['Relinquish', 'Give back borrowed elements so that others can edit them.', 'H1'],
+ ['Overlay vs Attachment', 'An overlay link is not carried into other models. An attachment is.', 'H2'],
+ ['Flex', 'Changing a family\'s parameter values to prove that its constraints work.', 'H3'],
+ ['Material for Model Behavior', 'Family setting (steel, concrete, precast, wood) that decides joins, rebar hosting and connections.', 'H3']
+];
+
+window.PROJECT = [
+ { t: 'Set up the project', l: 'B1', s: ['New project from the structural template', 'Set length, force, moment and stress units', 'Fill in Project Information', 'Save as Practice-Frame'] },
+ { t: 'Datums', l: 'B2', s: ['Levels at 0, +4.0, +7.6 and +11.2 m, plus -1.5 m for foundations', 'Grids 1 to 5 at 7.5 m and A to D at 6.0 m', 'Pin all levels and grids', 'Create a structural plan for each level'] },
+ { t: 'Columns and core', l: 'C1', s: ['400 x 400 concrete columns at all grid intersections, one per storey', 'A 250 mm core around one bay, usage Shear', 'Check that every column base and top is on the right level'] },
+ { t: 'Floor framing and slabs', l: 'C2', s: ['300 x 600 girders on the main grids', 'Secondary beams with a beam system, 2.5 m maximum', '200 mm structural slab with a 50 mm finish outside the core layer', 'Shaft opening through the core', 'Copy the floor to the levels above'] },
+ { t: 'Foundations', l: 'C4', s: ['Pads under the columns with At Columns', 'Strip footing or raft under the core', 'A foundation plan with its own view range'] },
+ { t: 'Analytical model', l: 'F2', s: ['Run Physical to Analytical for Buildings', 'Read the log and fix missing elements', 'Schedule nodes and check level offsets', 'Colour unconnected nodes with a filter'] },
+ { t: 'Loads and supports', l: 'F3', s: ['Load cases: SDL, LL, WIND X, WIND Y', 'SDL 1.5 and LL 3.0 kN/m² on the floors', 'Cladding panels with 1.0 kN/m² wind', 'Supports at the foundations', 'ULS and SLS combinations to your code'] },
+ { t: 'Analyse in Robot', l: 'F5', s: ['Send the model with the Robot link', 'Run self-weight alone and compare with a hand calculation', 'Check that base shear equals wind pressure x area', 'Update one member size and send it back'] },
+ { t: 'Reinforce one beam and one column', l: 'D2', s: ['Set the cover types to your code', 'Stirrups with the formula 10x100; ?x200; 10x100', 'Top and bottom bars, with a splice', 'Propagate to the next bay', 'Check the kg/m³ ratio'] },
+ { t: 'Issue the drawings', l: 'G1', s: ['Framing plan, foundation plan and one section on sheets', 'Tag beams, columns and slabs', 'Graphical column schedule and bending schedule', 'Fix the warnings, then export a PDF set'] }
+];
+
+window.SOURCES = [
+ ["What's New in Revit 2027 (Autodesk Help index)", H + 'C81929D7-02CB-4BF7-A637-9B98EC9EB38B.htm'],
+ ['Physical to Analytical Automation', 'https://help.autodesk.com/cloudhelp/2027/ENU/Revit-StructEng/files/GUID-BE343C51-5F71-488E-BFCA-5DB4D5CF1106.htm'],
+ ['Evaluate the Automation Outcome', 'https://help.autodesk.com/cloudhelp/2027/ENU/Revit-StructEng/files/GUID-C5CC3A25-9ACA-4D65-A3E9-C5FAD0BD6D41.htm'],
+ ['Rebar (Concrete tab)', 'https://help.autodesk.com/cloudhelp/2027/ENU/Revit-StructEng/files/GUID-4C8C6094-D734-43B0-ACD9-D727A2C2B9DC.htm'],
+ ['Rebar Set Layouts', 'https://help.autodesk.com/cloudhelp/2027/ENU/Revit-StructEng/files/GUID-52EF6C01-8B3E-45B5-A80B-F4EF7A404D7C.htm'],
+ ['Rebar Shape Constraints and Cover', 'https://help.autodesk.com/cloudhelp/2027/ENU/Revit-StructEng/files/GUID-C9757E0B-5ADB-4BEB-B6D4-28AC730FBE5E.htm'],
+ ['Rebar Numbering for Schedules and Annotation', 'https://help.autodesk.com/cloudhelp/2027/ENU/Revit-StructEng/files/GUID-6AC222F6-CDE0-4572-8A26-7E0250D2DD5D.htm'],
+ ['Symetri: Revit Structure 2027 review', 'https://www.symetri.co.uk/insights/blog/what-s-new-in-revit-structure-2027-a-guide-to-the-latest-features/'],
+ ['Micrographics: Revit for Structures 2027 review', 'https://mgfx.co.za/blog/engineering-manufacturing-design/whats-new-in-revit-for-structures-2027/']
+];
