@@ -17,7 +17,7 @@ An offline study app for structural engineers learning Revit 2027. Plain HTML, C
 ## Change something
 
 - Lessons are in `js/lessons-1.js` and `js/lessons-2.js`. The markup is explained at the top of the first file. Exercises are in `js/practice-data.js`.
-- Increase `VERSION` in `sw.js` after every change, or installed copies will not update.
+- Increase `VERSION` in `sw.js` after every change, or installed copies will not update. Users can also tap **Settings > Check for updates**.
 - Check: `node tools/check.js`. Preview: `node tools/serve.js`, then open http://localhost:8127
 
 Independent study aid, not made or endorsed by Autodesk. Autodesk and Revit are trademarks of Autodesk, Inc.

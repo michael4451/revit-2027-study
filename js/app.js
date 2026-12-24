@@ -155,12 +155,15 @@
     const seg = (k, opts) => `<div class="chips" data-seg="${k}">${opts.map(o => `<button type="button" data-v="${o[0]}" aria-pressed="${String(S[k]) === String(o[0])}">${o[1]}</button>`).join('')}</div>`;
     const notes = LESSONS.filter(l => typeof S.notes[l.id] === 'string');
     main.innerHTML = `<header class="top"><h1>Settings and backup</h1></header>
+      <section><h2>Updates</h2><p id="ver"></p><button class="btn main" id="upd">Check for updates</button><p id="um" role="status"></p></section>
       <section><h2>Offline</h2><p id="off">Checking…</p><p>To install on iPad: open this site in Safari, tap Share, then <b>Add to Home Screen</b>. Open it once from the new icon while you are online. The Home Screen app and Safari keep separate progress.</p></section>
       <section><h2>Text size</h2>${seg('size', [[0, 'Small'], [1, 'Medium'], [2, 'Large']])}<h2>Appearance</h2>${seg('theme', [['auto', 'Match iPad'], ['light', 'Light'], ['dark', 'Dark']])}</section>
       <section><h2>Backup</h2><p>Progress and notes stay on this device only. Export a file now and then, or to move to another device.</p><div class="pair"><button class="btn" id="exp">Export progress</button><label class="btn">Import progress<input class="vh" type="file" id="imp" accept=".json,application/json"></label></div></section>
       <section><h2>My notes</h2>${notes.length ? notes.map(l => `<p class="nt"><a href="#/lesson/${l.id}">${l.id} ${esc(l.t)}</a><br>${esc(S.notes[l.id])}</p>`).join('') : '<p>Notes you write in lessons are collected here.</p>'}</section>
       <section><h2>How far to trust this</h2><p>Items marked "New in 2027" were checked in December 2026 against Autodesk's 2027 Help and two reseller reviews. The rest describes long-standing Revit behaviour and was written with AI, without testing every step in the program. Menu positions can differ, so if a step does not match your screen, follow the Help. Engineering values are examples. Your code and your own judgement decide.</p><ul>${SOURCES.map(s => `<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('')}</ul><p>This is an independent study aid. It is not made or endorsed by Autodesk. Autodesk and Revit are trademarks of Autodesk, Inc.</p></section>`;
     $$('[data-seg]').forEach(g => $$('button', g).forEach(b => b.onclick = () => { const k = g.dataset.seg; S[k] = k === 'size' ? +b.dataset.v : b.dataset.v; save(); look(); $$('button', g).forEach(x => x.setAttribute('aria-pressed', x === b)); }));
+    version().then(v => { const e = $('#ver'); if (e) e.textContent = (v ? `You have version ${v}. ` : '') + 'Updating keeps your progress and notes.'; });
+    $('#upd').onclick = checkUpdate;
     $('#exp').onclick = async () => {
       const f = new File([JSON.stringify({ app: KEY, state: S }, null, 1)], 'revit-2027-study-progress.json', { type: 'application/json' });
       if (navigator.maxTouchPoints > 0 && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
@@ -170,6 +173,29 @@
     offline().then(ok => { const o = $('#off'); if (o) o.textContent = ok ? 'Ready. The whole app is saved on this device and works without internet.' : 'Not saved yet. Stay online for a moment, then reopen this page.'; });
   };
   const offline = async () => { if (!('caches' in window) || !navigator.serviceWorker) return false; const r = await navigator.serviceWorker.getRegistration(); return !!(r && r.active); };
+
+  /* ---------- updates ---------- */
+  const version = async () => { if (!('caches' in window)) return ''; const n = (await caches.keys()).filter(k => /^revit2027-study-\d+$/.test(k)).map(k => +k.split('-').pop()); return n.length ? Math.min(...n) : ''; };
+  async function checkUpdate() {
+    const b = $('#upd'), say = m => { const e = $('#um'); if (e) e.textContent = m; };
+    if (!navigator.onLine) return say('You are offline. Connect to the internet and try again.');
+    b.disabled = true; say('Checking…');
+    try {
+      const r = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+      if (!r) { location.reload(); return; }
+      await r.update();
+      const w = r.installing || r.waiting;
+      if (!w) say('You have the latest version.');
+      else {
+        say('Downloading the new version…');
+        await new Promise((ok, no) => { const f = () => { if (w.state === 'redundant') no(); else if (w.state !== 'installing') ok(); }; w.addEventListener('statechange', f); f(); setTimeout(no, 60000); });
+        say('Installing. The app will reopen.');
+        navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+        w.postMessage('update');
+      }
+    } catch { say('The update could not be downloaded. Check your connection and try again.'); }
+    b.disabled = false;
+  }
 
   /* ---------- router ---------- */
   function go() {
