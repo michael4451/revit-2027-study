@@ -50,20 +50,30 @@
     flush(); return out.join('');
   }
 
-  /* ---------- home: the course drawn as a column grid ---------- */
+  /* ---------- home: the lesson tree ---------- */
   const doneIn = m => LESSONS.filter(l => l.id[0] === m.id && S.done[l.id]).length, countIn = m => LESSONS.filter(l => l.id[0] === m.id).length;
-  function plan() {
-    const X = i => 92 + i * 98, Y = n => 100 + (n - 1) * 76; let s = '';
-    MODULES.forEach((m, i) => { s += `<line class="gl" x1="${X(i)}" y1="52" x2="${X(i)}" y2="440"/><circle class="gb" cx="${X(i)}" cy="30" r="21"/><text class="gt" x="${X(i)}" y="37">${m.id}</text>`; });
-    for (let n = 1; n <= 5; n++) s += `<line class="gl" x1="52" y1="${Y(n)}" x2="812" y2="${Y(n)}"/><circle class="gb" cx="30" cy="${Y(n)}" r="21"/><text class="gt" x="30" y="${Y(n) + 7}">${n}</text>`;
-    LESSONS.forEach(l => { const i = MODULES.findIndex(m => m.id === l.id[0]), n = +l.id[1], x = X(i), y = Y(n);
-      if (!S.done[l.id]) return;
-      if (S.done[l.id[0] + (n + 1)]) s += `<line class="gm" x1="${x}" y1="${y}" x2="${x}" y2="${Y(n + 1)}"/>`;
-      if (MODULES[i + 1] && S.done[MODULES[i + 1].id + n]) s += `<line class="gm" x1="${x}" y1="${y}" x2="${X(i + 1)}" y2="${y}"/>`; });
-    const nx = next();
-    LESSONS.forEach(l => { const x = X(MODULES.findIndex(m => m.id === l.id[0])), y = Y(+l.id[1]);
-      s += `<a href="#/lesson/${l.id}" aria-label="${l.id} ${esc(l.t)}${S.done[l.id] ? ', complete' : ''}"><title>${l.id} ${esc(l.t)}</title><rect class="hit" x="${x - 34}" y="${y - 34}" width="68" height="68"/><rect class="col${S.done[l.id] ? ' on' : ''}${nx && nx.id === l.id ? ' nx' : ''}" x="${x - 15}" y="${y - 15}" width="30" height="30"/></a>`; });
-    return `<svg class="plan" viewBox="0 0 830 445" role="group" aria-label="Course map">${s}</svg>`;
+  const pre = id => TREE[id][2], leads = id => LESSONS.filter(l => pre(l.id).includes(id)).map(l => l.id);
+  const before = (id, out = new Set()) => { pre(id).forEach(p => { if (!out.has(p)) { out.add(p); before(p, out); } }); return out; };
+  const links = a => a.map(p => `<a href="#/lesson/${p}">${p} ${esc(byId[p].t)}</a>${S.done[p] ? ' (done)' : ''}`).join(', ');
+  /* One cell is 100 x 100 units and the SVG stretches to fit: a lesson fills the top 74, lines use the rest. */
+  function lines(sel) {
+    const need = before(sel).add(sel), out = [];
+    LESSONS.forEach(({ id }) => { const [r, c, P] = TREE[id], cs = P.map(p => LANE.includes(p + '>' + id) ? -1 : TREE[p][1]);
+      P.forEach((p, i) => { const [pr, pc] = TREE[p], x = c * 100 + 50 + (P.length < 2 ? 0 : cs[i] === Math.min(...cs) ? -12 : 12), y = r * 100 - 13, y0 = pr * 100 + 74;
+        const d = cs[i] < 0 ? `M${pc * 100 + 38} ${y0}V${y0 + 13}H2V${y}H${x}V${r * 100}` : pc === c ? `M${x} ${y0}V${r * 100}` : `M${pc * 100 + 50} ${y0}V${y}H${x}V${r * 100}`;
+        out.push([need.has(id), d]); }); });
+    return out.sort((a, b) => a[0] - b[0]).map(e => `<path${e[0] ? ' class="on"' : ''} d="${e[1]}"/>`).join('');
+  }
+  function drawTree(sel) {
+    const need = before(sel), l = byId[sel], ld = leads(sel), first = !$('#tree button');
+    if (first) { const rows = Math.max(...Object.values(TREE).map(t => t[0])) + 1;
+      $('#tree').innerHTML = `<svg viewBox="0 0 600 ${rows * 100}" preserveAspectRatio="none" aria-hidden="true"></svg>` + LESSONS.map(x => `<button type="button" data-id="${x.id}" style="grid-area:${TREE[x.id][0] + 1}/${TREE[x.id][1] + 1}"><b>${x.id}${S.done[x.id] ? ' ✓' : ''}</b><span>${esc(x.t)}</span></button>`).join('');
+      $$('#tree button').forEach(b => b.onclick = () => { drawTree(b.dataset.id); b.scrollIntoView({ block: 'nearest' }); }); }
+    $('#tree svg').innerHTML = lines(sel);
+    $$('#tree button').forEach(b => { const id = b.dataset.id;
+      b.className = (S.done[id] ? 'done' : pre(id).every(p => S.done[p]) ? 'ready' : '') + (need.has(id) ? ' need' : '');
+      b.setAttribute('aria-pressed', id === sel); });
+    $('#pick').innerHTML = `<div><h2>${sel} ${esc(l.t)}</h2><p>${pre(sel).length ? 'Learn first: ' + links(pre(sel)) : 'Start here. Nothing comes before it.'}</p>${ld.length ? `<p>Leads to: ${links(ld)}</p>` : ''}</div><a class="btn main" href="#/lesson/${sel}">Open lesson</a>`;
   }
   const next = () => (S.last && !S.done[S.last] && byId[S.last]) || LESSONS.find(l => !S.done[l.id]);
 
@@ -72,12 +82,13 @@
   V.learn = () => {
     const n = Object.keys(S.done).filter(k => byId[k]).length, nx = next();
     main.innerHTML = `<header class="top"><h1>Revit 2027 for structural engineers</h1>
-      <p class="lead">${n === 0 ? 'Each square is a lesson. Finish lessons and the frame goes up.' : n === LESSONS.length ? 'The frame is complete. Keep the cards fresh.' : `${n} of ${LESSONS.length} columns are up.`}</p></header>
-      ${plan()}
-      ${nx ? `<a class="btn main" href="#/lesson/${nx.id}">${n || S.last ? 'Continue' : 'Start'}: ${nx.id} ${esc(nx.t)}</a>` : ''}
+      <p class="lead">${n === 0 ? 'Start at the top and work down. Each line runs from a lesson to the ones that build on it.' : n === LESSONS.length ? 'All lessons are complete. Keep the cards fresh.' : `${n} of ${LESSONS.length} lessons complete. Each line runs from a lesson to the ones that build on it.`}</p></header>
       <label class="search"><span class="vh">Search lessons</span><input type="search" id="q" placeholder="Search lessons, terms and 2027 changes"></label><div id="hits" aria-live="polite"></div>
-      <div id="mods">${MODULES.map(m => `<section class="mod"><div class="bub" aria-hidden="true">${m.id}</div><div><h2>${m.t}</h2><p>${m.d} <span class="ct">${doneIn(m)}/${countIn(m)}</span></p>
-        <ul class="rows">${LESSONS.filter(l => l.id[0] === m.id).map(l => `<li><a href="#/lesson/${l.id}"><i class="${S.done[l.id] ? 'on' : ''}"></i><b>${l.id}</b><span>${esc(l.t)}</span></a></li>`).join('')}</ul></div></section>`).join('')}</div>`;
+      <div id="mods"><section aria-label="Lesson tree"><p class="key">Tap a lesson to see everything it needs. <span class="k done">Done</span> <span class="k ready">Ready to learn</span> <span class="k">Needs earlier lessons</span></p>
+      <div class="scroll"><div id="tree"></div></div><div id="pick" aria-live="polite"></div></section><h2 class="lt">Lessons by topic</h2>
+      ${MODULES.map(m => `<section class="mod"><div class="bub" aria-hidden="true">${m.id}</div><div><h2>${m.t}</h2><p>${m.d} <span class="ct">${doneIn(m)}/${countIn(m)}</span></p>
+        <ul class="rows">${LESSONS.filter(l => l.id[0] === m.id).map(l => `<li><a href="#/lesson/${l.id}"><i class="${S.done[l.id] ? 'on' : ''}"></i><b>${l.id}</b><span>${esc(l.t)}${pre(l.id).length ? `<small>Learn first: ${pre(l.id).join(', ')}</small>` : ''}</span></a></li>`).join('')}</ul></div></section>`).join('')}</div>`;
+    drawTree((nx || LESSONS[LESSONS.length - 1]).id);
     $('#q').oninput = e => {
       const q = e.target.value.trim().toLowerCase(); $('#mods').hidden = q.length > 1;
       if (q.length < 2) { $('#hits').innerHTML = ''; return; }
@@ -95,11 +106,12 @@
     S.last = id; save();
     const i = LESSONS.indexOf(l), nx = LESSONS[i + 1], pv = LESSONS[i - 1], m = MODULES.find(m => m.id === id[0]);
     main.innerHTML = `<article><a class="back" href="#/learn">All lessons</a><header class="lh"><div class="bub" aria-hidden="true">${id}</div><div><p class="kick">${m.t}</p><h1>${esc(l.t)}</h1></div></header>
-      <p class="lead">${esc(l.goal)}</p>${render(l.body)}
+      <p class="lead">${esc(l.goal)}</p>${pre(id).length ? `<p class="pre">Learn first: ${links(pre(id))}</p>` : ''}${render(l.body)}
       <section class="quiz"><h2>Check yourself</h2>${l.quiz.map((q, k) => `<fieldset data-k="${k}"><legend>${esc(q[0])}</legend>${q[1].map((o, a) => [Math.random(), `<button type="button" data-a="${a}">${esc(o)}</button>`]).sort((a, b) => a[0] - b[0]).map(x => x[1]).join('')}<p class="why" aria-live="polite"></p></fieldset>`).join('')}</section>
       ${PR.forLesson(id).length ? `<section><h2>Practise this</h2><ul class="rows">${PR.forLesson(id).map(x => `<li><a href="${x.href}"><i class="${x.done ? 'on' : ''}"></i><span>${esc(x.name)}<small>${x.kind}</small></span></a></li>`).join('')}</ul></section>` : ''}
       <section><h2><label for="note">My notes</label></h2><textarea id="note" rows="4" placeholder="Saved on this device"></textarea></section>
       <button class="btn main" id="done"></button>
+      ${leads(id).length ? `<p class="pre">Leads to: ${links(leads(id))}</p>` : ''}
       <nav class="pn" aria-label="Lessons">${pv ? `<a href="#/lesson/${pv.id}">Previous: ${esc(pv.t)}</a>` : '<span></span>'}${nx ? `<a href="#/lesson/${nx.id}">Next: ${esc(nx.t)}</a>` : ''}</nav></article>`;
     $$('[data-live]').forEach(e => INTERACTIVE[e.dataset.live][1](e));
     const note = $('#note'); note.value = typeof S.notes[id] === 'string' ? S.notes[id] : '';

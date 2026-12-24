@@ -1,7 +1,7 @@
 // Content and spacing checks. Run: node tools/check.js
 const fs = require('fs'), path = require('path'), assert = require('assert'), vm = require('vm');
 global.window = global; const root = path.join(__dirname, '..');
-for (const f of ['lessons-1', 'lessons-2', 'reference', 'figures', 'practice-data']) vm.runInThisContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8'), f);
+for (const f of ['lessons-1', 'lessons-2', 'reference', 'tree', 'figures', 'practice-data']) vm.runInThisContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8'), f);
 const ids = new Set(LESSONS.map(l => l.id)); assert.equal(ids.size, LESSONS.length);
 for (const l of LESSONS) {
   assert(l.t && l.goal && l.quiz.length === 3, l.id);
@@ -22,6 +22,15 @@ for (const e of EX.FIX) { assert(ids.has(e.l) && e.w && e.f); [e.c, e.x].forEach
 for (const e of EX.ORDER) assert(ids.has(e.l) && e.w && new Set(e.s).size === e.s.length, e.t);
 for (const e of EX.CALC) { assert(ids.has(e.l)); for (let i = 0; i < 300; i++) { const p = e.make(), shown = +p.s.match(/= (-?[\d.]+)(?: [^ ]+)?$/)[1];
   assert(Number.isFinite(p.a) && p.a > 0 && Math.abs(shown - p.a) <= Math.max(p.a * .006, .051), e.t + ' ' + p.s); assert(!/\d\.\d{4,}/.test(p.q + p.s), p.q + p.s); if (p.exact) assert(Number.isInteger(p.a)); } }
+
+// Lesson tree
+assert.deepEqual(Object.keys(TREE).sort(), [...ids].sort());
+const seq = LESSONS.map(l => l.id), at = new Map(Object.entries(TREE).map(([i, t]) => [t[0] + ',' + t[1], i])); assert.equal(at.size, ids.size, 'two lessons in one cell');
+const up = i => new Set(TREE[i][2].flatMap(p => [p, ...up(p)]));
+for (const [i, [r, c, P]] of Object.entries(TREE)) { assert(P.length || i === 'A1', i); assert(P.length < 3 && c < 6);
+  for (const p of P) { const [pr, pc] = TREE[p]; assert(seq.indexOf(p) < seq.indexOf(i) && pr < r, p + ' must come before ' + i);
+    P.forEach(o => assert(!up(o).has(p), i + ': ' + p + ' is already implied by ' + o));
+    if (!LANE.includes(p + '>' + i)) for (let y = pr + 1; y < r; y++) assert(!at.has(y + ',' + pc), 'line ' + p + '>' + i + ' crosses ' + at.get(y + ',' + pc)); } }
 
 const n = parseSpacing;
 assert.equal(n('3x100', 300).pos.length, 4);
