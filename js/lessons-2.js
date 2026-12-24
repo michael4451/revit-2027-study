@@ -42,7 +42,7 @@ The Steel tab holds the parts used for fabrication-level modelling.
 When you have a repeating non-standard joint, model it once and reuse it:
 1. Place a standard or generic connection between the members.
 2. Add your plates, bolts and cuts.
-3. Use **Customize** on the Steel tab to define it as a type.
+3. Select the connection and use **Customize**, on the contextual [[Modify | Structural Connections > Connection]] panel, to define it as a type.
 4. Place that type at similar joints.
 A custom connection can be defined for a **limited number of members**. Autodesk's Help (2026) gives a maximum of three connected elements.
 N> 2027.3: **stiffeners** can be included in custom connections.
@@ -129,7 +129,7 @@ T> Run the automation on your practice frame. Move one beam 50 mm off grid, run 
 - **Combination**: factored sums of cases, such as 1.35 DL + 1.5 LL
 Define these in [[Manage > Settings > Structural Settings]], on the Load Cases, Load Combinations, Analytical Model Settings and Boundary Conditions Settings tabs. A new project includes default cases such as DL1, LL1, WIND1 and SNOW1.
 ## Placing loads
-The load tools are on the **Analyze** tab.
+Use [[Analyze > Structural Analytical Model > Loads]]. **Boundary Conditions** is on the same panel.
 | Load | Hosted on |
 | Point | A node, or a point on a member or panel |
 | Line | An analytical member, or a panel edge |

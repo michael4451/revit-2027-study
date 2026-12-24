@@ -1,7 +1,7 @@
 // Content and spacing checks. Run: node tools/check.js
 const fs = require('fs'), path = require('path'), assert = require('assert'), vm = require('vm');
 global.window = global; const root = path.join(__dirname, '..');
-for (const f of ['lessons-1', 'lessons-2', 'reference', 'figures']) vm.runInThisContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8'), f);
+for (const f of ['lessons-1', 'lessons-2', 'reference', 'figures', 'practice-data']) vm.runInThisContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8'), f);
 const ids = new Set(LESSONS.map(l => l.id)); assert.equal(ids.size, LESSONS.length);
 for (const l of LESSONS) {
   assert(l.t && l.goal && l.quiz.length === 3, l.id);
@@ -17,6 +17,12 @@ for (const l of LESSONS) {
 [...LESSONS.map(l => l.body).join().matchAll(/lessons? ([A-H]\d)/g)].forEach(m => assert(ids.has(m[1]), m[1]));
 assert.equal(new Set(CARDS.map(c => c[0])).size, CARDS.length);
 
+for (const [task, ok, note, l] of EX.FIND) { assert(task && note && ids.has(l)); ok.forEach(p => { const [a, b, c] = p.split('>'); assert(EX.RIBBON[a]?.[b]?.includes(c), p); }); }
+for (const e of EX.FIX) { assert(ids.has(e.l) && e.w && e.f); [e.c, e.x].forEach(o => assert(o.length === 4 && new Set(o).size === 4, e.t)); }
+for (const e of EX.ORDER) assert(ids.has(e.l) && e.w && new Set(e.s).size === e.s.length, e.t);
+for (const e of EX.CALC) { assert(ids.has(e.l)); for (let i = 0; i < 300; i++) { const p = e.make(), shown = +p.s.match(/= (-?[\d.]+)(?: [^ ]+)?$/)[1];
+  assert(Number.isFinite(p.a) && p.a > 0 && Math.abs(shown - p.a) <= Math.max(p.a * .006, .051), e.t + ' ' + p.s); assert(!/\d\.\d{4,}/.test(p.q + p.s), p.q + p.s); if (p.exact) assert(Number.isInteger(p.a)); } }
+
 const n = parseSpacing;
 assert.equal(n('3x100', 300).pos.length, 4);
 let a = n('10x100; ?x200; 10x100', 6000); assert.equal(a.pos.length, 41); assert.equal(a.rem, 0); assert.equal(a.used, 6000);
@@ -28,4 +34,4 @@ for (const [f, L] of [['50%@100; 20%@100', 1000], ['20x100', 1000], ['abc', 1000
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), list = vm.runInThisContext(sw.match(/FILES = (\[.*?\])/)[1]);
 list.forEach(f => assert(fs.existsSync(path.join(root, f)), f));
 fs.readdirSync(path.join(root, 'js')).forEach(f => assert(list.includes('js/' + f), f));
-console.log(`OK: ${LESSONS.length} lessons, ${LESSONS.length * 3} questions, ${CARDS.length} cards, ${WHATSNEW.length} changes`);
+console.log(`OK: ${LESSONS.length} lessons, ${LESSONS.length * 3} questions, ${CARDS.length} cards, ${WHATSNEW.length} changes, ${EX.FIND.length + EX.FIX.length + EX.CALC.length + EX.ORDER.length} exercises`);

@@ -482,6 +482,7 @@ T> Give a 6 m beam the formula 10x100; ?x200; 10x100. Stretch the beam to 7 m an
 | **Area reinforcement** | A two-way mat, top and bottom, in a sketched boundary | Slabs, walls, rafts |
 | **Path reinforcement** | Bars perpendicular to a line, with optional alternating lengths | Top steel at edges and over supports |
 | **Fabric** | Welded mesh sheets with laps | Slabs on grade, light slabs |
+Look for these on the **Concrete** tab. Some 2027 Help pages still give the old Structure tab path.
 Area and path systems are controlled as one object. **Remove System** turns them into separate sets when you need special editing, but you cannot go back afterwards.
 ## Free form tools
 | Tool | Use |

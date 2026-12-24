@@ -7,7 +7,7 @@
   const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
 
   /* ---------- saved state ---------- */
-  const clean = s => { s = obj(s); return { done: obj(s.done), quiz: obj(s.quiz), notes: obj(s.notes), cards: obj(s.cards), proj: obj(s.proj),
+  const clean = s => { s = obj(s); return { done: obj(s.done), quiz: obj(s.quiz), notes: obj(s.notes), cards: obj(s.cards), proj: obj(s.proj), ex: obj(s.ex),
     last: byId[s.last] ? s.last : null, size: [0, 1, 2].includes(s.size) ? s.size : 1, theme: ['auto', 'light', 'dark'].includes(s.theme) ? s.theme : 'auto' }; };
   let S;
   try { S = clean(JSON.parse(localStorage.getItem(KEY))); } catch { S = clean({}); }
@@ -67,7 +67,8 @@
   }
   const next = () => (S.last && !S.done[S.last] && byId[S.last]) || LESSONS.find(l => !S.done[l.id]);
 
-  const V = {};
+  const PR = makePractice({ $, $$, esc, main, state: () => S, save, byId });
+  const V = { practice: PR.view };
   V.learn = () => {
     const n = Object.keys(S.done).filter(k => byId[k]).length, nx = next();
     main.innerHTML = `<header class="top"><h1>Revit 2027 for structural engineers</h1>
@@ -96,6 +97,7 @@
     main.innerHTML = `<article><a class="back" href="#/learn">All lessons</a><header class="lh"><div class="bub" aria-hidden="true">${id}</div><div><p class="kick">${m.t}</p><h1>${esc(l.t)}</h1></div></header>
       <p class="lead">${esc(l.goal)}</p>${render(l.body)}
       <section class="quiz"><h2>Check yourself</h2>${l.quiz.map((q, k) => `<fieldset data-k="${k}"><legend>${esc(q[0])}</legend>${q[1].map((o, a) => [Math.random(), `<button type="button" data-a="${a}">${esc(o)}</button>`]).sort((a, b) => a[0] - b[0]).map(x => x[1]).join('')}<p class="why" aria-live="polite"></p></fieldset>`).join('')}</section>
+      ${PR.forLesson(id).length ? `<section><h2>Practise this</h2><ul class="rows">${PR.forLesson(id).map(x => `<li><a href="${x.href}"><i class="${x.done ? 'on' : ''}"></i><span>${esc(x.name)}<small>${x.kind}</small></span></a></li>`).join('')}</ul></section>` : ''}
       <section><h2><label for="note">My notes</label></h2><textarea id="note" rows="4" placeholder="Saved on this device"></textarea></section>
       <button class="btn main" id="done"></button>
       <nav class="pn" aria-label="Lessons">${pv ? `<a href="#/lesson/${pv.id}">Previous: ${esc(pv.t)}</a>` : '<span></span>'}${nx ? `<a href="#/lesson/${nx.id}">Next: ${esc(nx.t)}</a>` : ''}</nav></article>`;
@@ -171,8 +173,8 @@
 
   /* ---------- router ---------- */
   function go() {
-    const [, v = 'learn', a] = location.hash.split('/'), name = Object.hasOwn(V, v) ? v : 'learn';
-    V[name](a);
+    const [, v = 'learn', a, b] = location.hash.split('/'), name = Object.hasOwn(V, v) ? v : 'learn';
+    V[name](a, b);
     $$('#nav a').forEach(x => { const on = x.dataset.v === (name === 'lesson' ? 'learn' : name); if (on) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
     const h = $('h1', main); document.title = (name === 'learn' ? '' : (h ? h.textContent + ' | ' : '')) + 'Revit 2027 Study';
     scrollTo(0, 0); if (go.ran) main.focus({ preventScroll: true }); go.ran = true;

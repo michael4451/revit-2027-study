@@ -14,6 +14,7 @@
   };
   const cell = (x, y, w, h, a, b, c = '') => r(x, y, w, h, c) + t(x + w / 2, y + h / 2 + (b ? -3 : 5), a, 'b') + (b ? t(x + w / 2, y + h / 2 + 17, b, 's') : '');
 
+  window.SVGK = { svg, t, ln, r, dot, arrow };
   const F = {};
   F.oneModel = ['Every view and schedule reads from, and writes to, the same model.', svg(680, 250, 'One model in the centre connected to a plan, section, schedule and sheet',
     cell(250, 90, 180, 70, 'Building model', 'one beam, stored once', 'ac') +

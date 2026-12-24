@@ -108,5 +108,24 @@ fieldset .ok { background: var(--ok-wash); border-color: var(--ok) } fieldset .n
 .nt { white-space: pre-wrap }
 #toast { position: fixed; z-index: 9; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom)); background: var(--ink); color: var(--paper); padding: 12px 20px; border-radius: 4px; max-width: 90vw; width: max-content }
 #toast button { margin-left: 16px; background: none; border: 0; color: inherit; font-weight: 700; text-decoration: underline; min-height: 32px; cursor: pointer }
-@media (max-width: 560px) { #main { padding-left: 16px; padding-right: 16px } #nav a { font-size: 14px } .mod { grid-template-columns: 40px 1fr; gap: 12px } .mod .bub { width: 40px; height: 40px; font-size: 19px } }
+@media (max-width: 560px) { #main { padding-left: 16px; padding-right: 16px } #nav a { font-size: 13px } .mod { grid-template-columns: 40px 1fr; gap: 12px } .mod .bub { width: 40px; height: 40px; font-size: 19px } }
 @media print { #nav, .quiz, .pn, #done, .back, #toast { display: none } body { padding: 0; background: #fff } }
+
+/* exercises */
+.task { font-size: 1.9rem; margin: 4px 0 14px } .big { font-size: 1.12rem; max-width: 40em } header .kick { margin: 4px 0 }
+.rows span small { display: block }
+.rib { border: 1.5px solid var(--ink); border-radius: 4px; background: var(--sheet); margin: 14px 0; overflow: hidden }
+.tabs { display: flex; flex-wrap: wrap; background: var(--paper); border-bottom: 1px solid var(--line) }
+.tabs button { min-height: 46px; padding: 6px 14px; border: 0; border-bottom: 3px solid transparent; background: none; font: 1.05rem/1.1 var(--label); cursor: pointer }
+.tabs [aria-selected=true] { background: var(--sheet); color: var(--sel); border-color: var(--sel) } .tabs .hint { background: var(--sel-wash) }
+.panels { display: flex; flex-wrap: wrap; min-height: 210px; align-content: flex-start }
+.pnl { display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid var(--hair); border-bottom: 1px solid var(--hair); padding: 10px; max-width: 100% }
+.pnl > div { display: flex; flex-wrap: wrap; gap: 6px; max-width: 460px } .pnl > span { text-align: center; color: var(--soft); font-size: .82rem; margin-top: 8px }
+.pnl button { min-height: 48px; padding: 6px 12px; background: var(--sheet); border: 1.5px solid var(--line); border-radius: 4px; cursor: pointer; font-size: .92rem; color: var(--ink) }
+.pnl .ok, .ord .ok { background: var(--ok-wash); border-color: var(--ok) } .pnl .no { background: var(--warn-wash); border-color: var(--warn) }
+.fb:empty { display: none } .fb { padding: 12px 18px; border-radius: 4px } .fb.ok { background: var(--ok-wash) } .fb.no { background: var(--warn-wash) }
+.ans { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap } .ans input { display: block; width: 210px; min-height: 52px; font-size: 1.3rem; padding: 6px 14px; margin-top: 6px; background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 4px } .ans .btn { min-height: 52px }
+.ord { display: grid; gap: 0 32px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) } .ord h2 { margin-top: .8rem } .ord li::marker { font-family: var(--label) }
+.ord button { display: block; width: 100%; min-height: 52px; text-align: left; padding: 8px 14px; margin: 0 0 8px; background: var(--sheet); border: 1.5px solid var(--line); border-radius: 4px; cursor: pointer; color: var(--ink) } #put button { border-color: var(--sel) } #put button.ok { border-color: var(--ok) }
+.slot { display: block; height: 52px; border: 1.5px dashed var(--line); border-radius: 4px; margin-bottom: 8px } .ord li { margin: 0 }
+.btn:disabled { background: transparent; color: var(--soft); border-color: var(--line); cursor: default }

@@ -5,6 +5,7 @@ An offline study app for structural engineers learning Revit 2027. Plain HTML, C
 - 33 lessons in 8 modules, each with a short quiz and a task to try in Revit
 - 2027 changes, up to 2027.4, with links to the Autodesk Help pages
 - Interactive view range and custom rebar spacing tools
+- Four kinds of exercise: find the command, fix the model, hand checks, put the steps in order
 - Flashcards, a practice project, shortcuts, notes, search and progress backup
 
 ## Install on iPad
@@ -15,7 +16,7 @@ An offline study app for structural engineers learning Revit 2027. Plain HTML, C
 
 ## Change something
 
-- Lessons are in `js/lessons-1.js` and `js/lessons-2.js`. The markup is explained at the top of the first file.
+- Lessons are in `js/lessons-1.js` and `js/lessons-2.js`. The markup is explained at the top of the first file. Exercises are in `js/practice-data.js`.
 - Increase `VERSION` in `sw.js` after every change, or installed copies will not update.
 - Check: `node tools/check.js`. Preview: `node tools/serve.js`, then open http://localhost:8127
 
