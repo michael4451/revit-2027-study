@@ -79,15 +79,17 @@
 
   const PR = makePractice({ $, $$, esc, main, state: () => S, save, byId });
   const V = { practice: PR.view };
+  const ICON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66L20 8.7"/><path d="M20 3.9v4.8h-4.8"/></svg>';
   V.learn = () => {
     const n = Object.keys(S.done).filter(k => byId[k]).length, nx = next();
-    main.innerHTML = `<header class="top"><h1>Revit 2027 for structural engineers</h1>
+    main.innerHTML = `<header class="top"><div class="hrow"><h1>Revit 2027 for structural engineers</h1><button type="button" class="ib" id="upd" aria-label="Check for updates" title="Check for updates">${ICON}</button></div>
       <p class="lead">${n === 0 ? 'Start at the top and work down. Each line runs from a lesson to the ones that build on it.' : n === LESSONS.length ? 'All lessons are complete. Keep the cards fresh.' : `${n} of ${LESSONS.length} lessons complete. Each line runs from a lesson to the ones that build on it.`}</p></header>
       <label class="search"><span class="vh">Search lessons</span><input type="search" id="q" placeholder="Search lessons, terms and 2027 changes"></label><div id="hits" aria-live="polite"></div>
       <div id="mods"><section aria-label="Lesson tree"><p class="key">Tap a lesson to see everything it needs. <span class="k done">Done</span> <span class="k ready">Ready to learn</span> <span class="k">Needs earlier lessons</span></p>
       <div class="scroll"><div id="tree"></div></div><div id="pick" aria-live="polite"></div></section><h2 class="lt">Lessons by topic</h2>
       ${MODULES.map(m => `<section class="mod"><div class="bub" aria-hidden="true">${m.id}</div><div><h2>${m.t}</h2><p>${m.d} <span class="ct">${doneIn(m)}/${countIn(m)}</span></p>
         <ul class="rows">${LESSONS.filter(l => l.id[0] === m.id).map(l => `<li><a href="#/lesson/${l.id}"><i class="${S.done[l.id] ? 'on' : ''}"></i><b>${l.id}</b><span>${esc(l.t)}${pre(l.id).length ? `<small>Learn first: ${pre(l.id).join(', ')}</small>` : ''}</span></a></li>`).join('')}</ul></div></section>`).join('')}</div>`;
+    $('#upd').onclick = checkUpdate;
     drawTree((nx || LESSONS[LESSONS.length - 1]).id);
     $('#q').oninput = e => {
       const q = e.target.value.trim().toLowerCase(); $('#mods').hidden = q.length > 1;
@@ -101,12 +103,20 @@
     };
   };
 
+  /* What was compared with Autodesk's Help, and where to see the real screens. */
+  const official = id => {
+    const [pages, open] = CHECKS[id], n = pages.filter(p => p[2]).length;
+    return `<section class="off"><h2>See it in Autodesk's Help</h2><p class="pre"><b>Compared with the 2027 Help in ${CHECKED}</b>, not tested in Revit itself.${open.length ? ` Not confirmed there: ${open.map(esc).join('; ')}.` : ''}</p>
+      <ul class="rows">${pages.map(p => `<li><a href="${helpUrl(p[1])}" target="_blank" rel="noopener"><span>${esc(p[0])}</span><em>${p[2] ? 'Video' : 'Page'}</em></a></li>`).join('')}</ul><p><small>Needs internet. These have Autodesk's own pictures.${n ? ' Some videos were recorded in older versions, so the screen may differ.' : ''}</small></p></section>`;
+  };
+
   V.lesson = id => {
     const l = byId[id]; if (!l) { location.hash = '#/learn'; return; }
     S.last = id; save();
     const i = LESSONS.indexOf(l), nx = LESSONS[i + 1], pv = LESSONS[i - 1], m = MODULES.find(m => m.id === id[0]);
     main.innerHTML = `<article><a class="back" href="#/learn">All lessons</a><header class="lh"><div class="bub" aria-hidden="true">${id}</div><div><p class="kick">${m.t}</p><h1>${esc(l.t)}</h1></div></header>
       <p class="lead">${esc(l.goal)}</p>${pre(id).length ? `<p class="pre">Learn first: ${links(pre(id))}</p>` : ''}${render(l.body)}
+      ${official(id)}
       <section class="quiz"><h2>Check yourself</h2>${l.quiz.map((q, k) => `<fieldset data-k="${k}"><legend>${esc(q[0])}</legend>${q[1].map((o, a) => [Math.random(), `<button type="button" data-a="${a}">${esc(o)}</button>`]).sort((a, b) => a[0] - b[0]).map(x => x[1]).join('')}<p class="why" aria-live="polite"></p></fieldset>`).join('')}</section>
       ${PR.forLesson(id).length ? `<section><h2>Practise this</h2><ul class="rows">${PR.forLesson(id).map(x => `<li><a href="${x.href}"><i class="${x.done ? 'on' : ''}"></i><span>${esc(x.name)}<small>${x.kind}</small></span></a></li>`).join('')}</ul></section>` : ''}
       <section><h2><label for="note">My notes</label></h2><textarea id="note" rows="4" placeholder="Saved on this device"></textarea></section>
@@ -167,12 +177,12 @@
     const seg = (k, opts) => `<div class="chips" data-seg="${k}">${opts.map(o => `<button type="button" data-v="${o[0]}" aria-pressed="${String(S[k]) === String(o[0])}">${o[1]}</button>`).join('')}</div>`;
     const notes = LESSONS.filter(l => typeof S.notes[l.id] === 'string');
     main.innerHTML = `<header class="top"><h1>Settings and backup</h1></header>
-      <section><h2>Updates</h2><p id="ver"></p><button class="btn main" id="upd">Check for updates</button><p id="um" role="status"></p></section>
+      <section><h2>Updates</h2><p id="ver"></p><button class="btn main" id="upd">${ICON}Check for updates</button><p id="um" role="status"></p></section>
       <section><h2>Offline</h2><p id="off">Checking…</p><p>To install on iPad: open this site in Safari, tap Share, then <b>Add to Home Screen</b>. Open it once from the new icon while you are online. The Home Screen app and Safari keep separate progress.</p></section>
       <section><h2>Text size</h2>${seg('size', [[0, 'Small'], [1, 'Medium'], [2, 'Large']])}<h2>Appearance</h2>${seg('theme', [['auto', 'Match iPad'], ['light', 'Light'], ['dark', 'Dark']])}</section>
       <section><h2>Backup</h2><p>Progress and notes stay on this device only. Export a file now and then, or to move to another device.</p><div class="pair"><button class="btn" id="exp">Export progress</button><label class="btn">Import progress<input class="vh" type="file" id="imp" accept=".json,application/json"></label></div></section>
       <section><h2>My notes</h2>${notes.length ? notes.map(l => `<p class="nt"><a href="#/lesson/${l.id}">${l.id} ${esc(l.t)}</a><br>${esc(S.notes[l.id])}</p>`).join('') : '<p>Notes you write in lessons are collected here.</p>'}</section>
-      <section><h2>How far to trust this</h2><p>Items marked "New in 2027" were checked in December 2026 against Autodesk's 2027 Help and two reseller reviews. The rest describes long-standing Revit behaviour and was written with AI, without testing every step in the program. Menu positions can differ, so if a step does not match your screen, follow the Help. Engineering values are examples. Your code and your own judgement decide.</p><ul>${SOURCES.map(s => `<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('')}</ul><p>This is an independent study aid. It is not made or endorsed by Autodesk. Autodesk and Revit are trademarks of Autodesk, Inc.</p></section>`;
+      <section><h2>How far to trust this</h2><p>This course was written with AI. In ${CHECKED} all ${LESSONS.length} lessons were compared with Autodesk's 2027 Help, and errors were corrected. ${LESSONS.filter(l => CHECKS[l.id][1].length).length} lessons still have points that the Help did not confirm. They are listed at the end of each lesson. No step has been tested in Revit itself, and the drawings of dialogs are simplified. Menu positions can differ, so if a step does not match your screen, follow the Help. Engineering values are examples. Your code and your own judgement decide.</p><ul>${SOURCES.map(s => `<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('')}</ul><p>This is an independent study aid. It is not made or endorsed by Autodesk. Autodesk and Revit are trademarks of Autodesk, Inc.</p></section>`;
     $$('[data-seg]').forEach(g => $$('button', g).forEach(b => b.onclick = () => { const k = g.dataset.seg; S[k] = k === 'size' ? +b.dataset.v : b.dataset.v; save(); look(); $$('button', g).forEach(x => x.setAttribute('aria-pressed', x === b)); }));
     version().then(v => { const e = $('#ver'); if (e) e.textContent = (v ? `You have version ${v}. ` : '') + 'Updating keeps your progress and notes.'; });
     $('#upd').onclick = checkUpdate;
@@ -189,9 +199,9 @@
   /* ---------- updates ---------- */
   const version = async () => { if (!('caches' in window)) return ''; const n = (await caches.keys()).filter(k => /^revit2027-study-\d+$/.test(k)).map(k => +k.split('-').pop()); return n.length ? Math.min(...n) : ''; };
   async function checkUpdate() {
-    const b = $('#upd'), say = m => { const e = $('#um'); if (e) e.textContent = m; };
+    const b = $('#upd'), say = m => { const e = $('#um'); if (e) e.textContent = m; else toast(m); };
     if (!navigator.onLine) return say('You are offline. Connect to the internet and try again.');
-    b.disabled = true; say('Checking…');
+    b.disabled = true; b.setAttribute('aria-busy', 'true'); if ($('#um')) say('Checking…');
     try {
       const r = navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
       if (!r) { location.reload(); return; }
@@ -206,7 +216,7 @@
         w.postMessage('update');
       }
     } catch { say('The update could not be downloaded. Check your connection and try again.'); }
-    b.disabled = false;
+    b.disabled = false; b.removeAttribute('aria-busy');
   }
 
   /* ---------- router ---------- */

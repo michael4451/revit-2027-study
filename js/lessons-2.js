@@ -14,10 +14,10 @@ Go only as far as your contract needs. Detail costs time and slows the model.
 4. Select the connection and edit its parameters: plate size, bolts, welds.
 If no detailed type is loaded, Revit places a **generic** connection. This is only a symbol that says "a connection goes here". You can change it to a detailed type later.
 {{steelConn}}
-## Order of selection
-The **first member you pick is the primary** one. If a plate or cope appears on the wrong member, the order was wrong.
+## Primary and secondary members
+Every connection has one **primary** member, and the others connect into it. Select the connection to see the order: a **filled circle** marks the primary member and numbers mark the rest. If a plate or cope appears on the wrong member, drag the filled circle onto the right one.
 ## Making them visible
-Steel connection details need **Fine** detail level. In Coarse or Medium you see little or nothing.
+Steel connection details need **Fine** detail level. In Medium you see only a symbol.
 E> Revit's connection tools model geometry. Treat their design checks as limited help, not proof. The capacity check belongs to your connection design software and your national standard.
 N> Members with **void cuts** in their families now work consistently with steel connections and modifiers. Steel framing and columns expose the same parameters at design and fabrication levels.
 !> Changing a member size after connecting it can break the connection or leave it out of range. Finish sizing first, then connect, and review warnings from the Connection drop-down on the Steel tab.
@@ -25,7 +25,7 @@ T> Connect a beam to a column flange with an end plate. Swap the beam for a deep
 `, quiz: [
  ['You placed a connection and see only a symbol. Why?', ['It is a generic connection', 'The beam is concrete', 'The view is 3D', 'The bolts are hidden by phase'], 'A generic connection is a placeholder until you assign a detailed type.'],
  ['Which detail level do you need to see plates and bolts?', ['Fine', 'Coarse', 'Medium', 'Any'], 'Steel connection details display in Fine.'],
- ['The cope appeared on the wrong beam. What is the likely cause?', ['The members were picked in the wrong order', 'The wrong units', 'A missing level', 'The wrong phase'], 'The first member picked is treated as primary.'] ] },
+ ['The cope appeared on the wrong beam. What is the likely cause?', ['The wrong member is set as primary', 'The wrong units', 'A missing level', 'The wrong phase'], 'Select the connection and drag the filled circle onto the member that should be primary.'] ] },
 
 { id: 'E2', t: 'Fabrication detail and custom connections', goal: 'Use modifiers, cuts and custom connections when standard ones do not fit.', body: `
 The Steel tab holds the parts used for fabrication-level modelling.
@@ -44,7 +44,8 @@ When you have a repeating non-standard joint, model it once and reuse it:
 2. Add your plates, bolts and cuts.
 3. Select the connection and use **Customize**, on the contextual [[Modify | Structural Connections > Connection]] panel, to define it as a type.
 4. Place that type at similar joints.
-A custom connection can be defined for a **limited number of members**. Autodesk's Help (2026) gives a maximum of three connected elements.
+A custom connection can be defined for a **limited number of members**. Autodesk's Help gives a maximum of three connected elements.
+{{customConn}}
 N> 2027.3: **stiffeners** can be included in custom connections.
 N> 2027.1: **member extension handles** keep working on members that already have steel connections, including negative extensions. Openings in columns stay in place when a connection is applied, and design-phase dimensions are kept when members go to fabrication level.
 N> Rule-based numbering can match steel connections **by parameters** instead of exact geometry, which helps to group similar joints.
@@ -97,6 +98,7 @@ T> Open the default analytical view of a sample model (Structural Analytical Mod
 2. [[Analyze > Structural Analytical Model > Analytical Automation]], then **Run Physical to Analytical for Buildings**.
 3. Review the preselected elements, adjust the settings and click **Run**.
 4. Read the log, then check the result (below).
+{{align}}
 It aligns elements to levels, grids and calculated references, so small physical offsets do not become gaps. Elements **without a location line are ignored**.
 N> In 2027 the automation also **updates** an existing analytical model after physical changes, including openings. **Pinned** analytical elements are left alone, so pin anything you have adjusted by hand.
 N> New controls: panel thickness from the **physical core layers**, and automatic alignment of floor panels to their supports, with control to keep features such as balconies.
@@ -127,14 +129,18 @@ T> Run the automation on your practice frame. Move one beam 50 mm off grid, run 
 - **Nature**: dead, live, wind, snow, seismic and so on
 - **Case**: one named situation with a nature, for example LL1
 - **Combination**: factored sums of cases, such as 1.35 DL + 1.5 LL
-Define these in [[Manage > Settings > Structural Settings]], on the Load Cases, Load Combinations, Analytical Model Settings and Boundary Conditions Settings tabs. A new project includes default cases such as DL1, LL1, WIND1 and SNOW1.
+Define these in [[Analyze > Structural Analytical Model > Load Cases and Combinations]]. A new project includes default cases such as DL1, LL1, WIND1 and SNOW1.
+{{loadDlg}}
+Choose the region and design code at the top. **Automate** can then propose combinations for that code. Check every factor before you use them. If you type a formula yourself, write the case, the multiplication sign and the factor: DL1 * 1.35 + LL1 * 1.5. Natures are on the **Manage Attributes** tab.
+!> Older tutorials define load cases in Structural Settings. In the 2027 Help, that dialog only controls how they are **displayed**. The symbols for supports are still set there.
 ## Placing loads
 Use [[Analyze > Structural Analytical Model > Loads]]. **Boundary Conditions** is on the same panel.
 | Load | Hosted on |
 | Point | A node, or a point on a member or panel |
 | Line | An analytical member, or a panel edge |
 | Area | An analytical panel |
-Use **hosted** loads whenever possible, because they follow the element. Check the **Orient to** property: project, work plane or host local axes. A wind load in the wrong axis system still looks right on screen.
+Every load has a host and follows it. **On Host** and **On End Point** fix the load to the whole panel, the whole member or its end. **Pick Position**, **Define Path** and **Define Boundary** let you put it anywhere. If you delete the host, its loads are deleted too.
+Check the **Orient to** property: project, work plane or host local axes. A wind load in the wrong axis system still looks right on screen.
 !> Check the sign. In project coordinates, gravity acts in **negative Z**, so Fz = -5 kN/m² is a downward area load.
 ## Boundary conditions
 Point, line and area supports with the state **Fixed, Pinned, Roller or User**. "User" lets you set each translation and rotation as fixed, free or a spring.
@@ -147,7 +153,7 @@ Create a schedule of area loads with load case, Fz, area and comments. It works 
 T> Apply SDL 1.5 kN/m² and LL 3.0 kN/m² to Level 1, pinned supports at all column bases, and create one ULS and one SLS combination to your code.
 `, quiz: [
  ['Gravity area load in project coordinates is entered as...', ['Negative Fz', 'Positive Fz', 'Positive Fx', 'Negative Fy'], 'Global Z points up, so gravity is negative.'],
- ['Why are hosted loads preferred?', ['They follow the analytical element', 'They are larger', 'They need no load case', 'They hide automatically'], 'When geometry changes, hosted loads move with it.'],
+ ['Every load in Revit 2027 has a host. Why does this help?', ['They follow the analytical element', 'They are larger', 'They need no load case', 'They hide automatically'], 'When geometry changes, hosted loads move with it.'],
  ['What is new for boundary conditions in 2027?', ['They can be placed anywhere on the host, tagged and scheduled', 'They were removed', 'They create footings', 'They work only in Robot'], 'Custom placement and documentation are both on the 2027 list.'] ] },
 
 { id: 'F4', t: 'Cladding panels and lateral load', goal: 'Carry wind and roof loads to the frame without adding false stiffness.', body: `
@@ -158,7 +164,7 @@ N> An analytical panel can be given the role of **cladding**. It **hosts and tra
 ## Workflow
 1. Finish and check the primary analytical frame.
 2. Create analytical panels on the façade or roof planes, with edges on the supporting members.
-3. In Properties, set the panel's **structural role to Cladding**.
+3. In Properties, set the panel's **Structural Role** to cladding.
 4. Split the panels where the pressure zones change, for example at corners and by height.
 5. Apply **area loads** in the correct wind case for each zone.
 6. Send the model to analysis and check that total base shear equals pressure x area.
@@ -193,7 +199,7 @@ T> Add a cladding panel to one face of your practice frame, apply 1.0 kN/m², an
 ## Section mapping
 If a Revit family has no match in Robot's database, the section may arrive as something else. Check the mapping once with a small test model that contains each section in the project.
 ## Seeing results in Revit
-**Results Manager** stores the results and **Results Explorer** displays them, for example moments and reactions on the analytical model.
+**Results Explorer** displays the stored results, for example moments and reactions on the analytical model. You also remove old result sets there. If the analytical model or the load cases have changed since the run, it marks the results **Out of date**.
 N> 2027.1 has a redesigned **Results Explorer**, listed as "Exploration of Structural Analysis Results". Robot 2027 also received **design code updates**. Check that the edition of your code is included.
 E> Results in Revit are a stored copy. If the model changes afterwards, they are out of date. Write the analysis date and model revision on any drawing that shows forces.
 ## Sanity checks after every import
@@ -205,7 +211,7 @@ E> Results in Revit are a stored copy. If the model changes afterwards, they are
 T> Send the practice frame to Robot, run self-weight only, compare the reactions with a hand calculation, change one beam size and send it back.
 `, quiz: [
  ['What is the most common cause of round-trip problems?', ['Editing the same data in both programs', 'Too many levels', 'Using metric units', 'Pinned grids'], 'Give each kind of data a single owner.'],
- ['You see stored results in Revit, but a beam has since moved. The results are...', ['Out of date', 'Updated automatically', 'Deleted', 'Still valid'], 'Revit shows a stored copy of the last analysis.'],
+ ['You see stored results in Revit, but a beam has since moved. The results are...', ['Out of date', 'Updated automatically', 'Deleted', 'Still valid'], 'Revit keeps a stored copy of the last analysis. Results Explorer marks it Out of date when the analytical model changes.'],
  ['A section arrives in Robot as a different profile. What should you check?', ['Section mapping', 'View range', 'Phase', 'Sheet size'], 'Families need a match in the Robot section database.'] ] },
 
 { id: 'G1', t: 'Sections, details and sheets', goal: 'Build a drawing set in which every reference is live.', body: `
@@ -220,6 +226,7 @@ T> Send the practice frame to Robot, run self-weight only, compare the reactions
 2. Drag views from the Project Browser onto it.
 3. Section heads and callouts get their detail and sheet numbers automatically.
 A view can sit on **one sheet only**. Legends and schedules can sit on many.
+{{sheetRef}}
 N> 2027.2 adds **Tag by Example** and better snapping for **view titles**, so sheets are quicker to tidy.
 ## Good structural detailing
 1. Let the model do most of the work: cut a real section.
@@ -228,7 +235,7 @@ N> 2027.2 adds **Tag by Example** and better snapping for **view titles**, so sh
 4. Use **repeating details** for things such as blockwork or studs.
 E> Use the one-third test. If you are about to draw many 2D lines over a section, ask whether the model is missing something. If the detail repeats on many projects, make it a drafting view in your office library.
 ## Revisions and output
-- Enter revisions in [[View > Sheet Composition > Revisions]], then draw clouds. The title block fills itself in.
+- Enter revisions in [[View > Sheet Composition > Sheet Issues/Revisions]], then draw clouds. The title block fills itself in.
 - Print or export PDF from the File menu. A saved **view/sheet set** gives the same issue each time.
 !> A drafting view never updates with the model. If a slab changes from 200 to 250 mm, no drafting detail will notice.
 T> Produce one A1 sheet with a framing plan, one section and one callout. Move the section line and check the sheet.
@@ -245,7 +252,7 @@ A tag displays a parameter. If the beam changes, the tag changes. Use text notes
 - **Beam Annotations** (on the Annotate tab): place tags and spot elevations on many beams at once, with a rule for each position.
 - A tag showing **?** means the parameter is empty. Fill in the value rather than hiding the tag.
 ## Dimensions
-**DI** places aligned dimensions. The values are real, and you cannot type a false number over them. You can add text above, below, before or after. Use **EQ** to space elements equally. **EL** places a spot elevation, such as top of steel.
+**DI** places aligned dimensions. The values are real, and you cannot type a false number over them. You can add text above, below, before or after, or replace the value with words such as "varies". Use **EQ** to space elements equally. **EL** places a spot elevation, such as top of steel.
 ## Schedules
 A schedule is an **editable view of the database**, not a report. Changing a cell changes the building.
 | Tab | Purpose |
@@ -254,6 +261,7 @@ A schedule is an **editable view of the database**, not a report. Changing a cel
 | Sorting/Grouping | Order, totals, itemise or group |
 | Formatting | Headings, alignment, totals, conditional colour |
 | Appearance | Lines, fonts, title |
+{{schedDlg}}
 ## Useful structural schedules
 | Schedule | Key fields |
 | Framing tonnage | Type, Count, Length, Volume or weight |
@@ -268,7 +276,7 @@ T> Create a framing schedule grouped by type, with total length. Then add a colu
 `, quiz: [
  ['A beam tag shows "?". What is the right fix?', ['Fill in the missing parameter', 'Type over the tag', 'Delete the tag', 'Change the scale'], 'The tag is reporting an empty value.'],
  ['You edit a grouped schedule row that represents 12 beams. What changes?', ['All 12 beams', 'Only the first beam', 'Only the schedule text', 'Nothing'], 'A grouped row edits every element in it.'],
- ['Can you type a false value over a dimension?', ['No, only add text around the real value', 'Yes, always', 'Only on sheets', 'Only in 3D'], 'Revit protects the numeric value, which keeps drawings honest.'] ] },
+ ['Can you type a false value over a dimension?', ['No. You can use words, but not another number', 'Yes, always', 'Only on sheets', 'Only in 3D'], 'Revit protects the numeric value, which keeps drawings honest.'] ] },
 
 { id: 'G3', t: 'Filters, phases and numbering', goal: 'Control large sets of elements by rule.', body: `
 ## View filters
@@ -285,6 +293,7 @@ E> A filter is a visual check. One "QA" view with five filters shows the state o
 ## Phases
 Phases describe **time**: Existing, New Construction and any you add. Each element has **Phase Created** and **Phase Demolished**. Each view has a **Phase** and a **Phase Filter**.
 For a refurbishment, model the existing structure in the Existing phase. Then demolish with the Demolish tool while in the New Construction view. Never delete existing elements.
+{{phases}}
 ## Design options
 Use them to compare alternatives, such as two bracing layouts, inside one model. Accept one and delete the rest once a decision is made, because options add weight and confusion.
 ## Rule-based numbering
@@ -295,8 +304,9 @@ N> [[Manage > Settings > Numbering]] is a central tool for numbering **model ele
 | **Formatting** | Digits, prefix, suffix, start value |
 | **Matching** | Same number for identical elements, by geometry or by parameter |
 | **Priority** | Which template wins when two write to the same parameter |
+{{numberDlg}}
 You can also remove gaps after deletions. If you disable or delete a template, the numbers stay as plain editable text.
-!> Reviewers note that you cannot fully control the **sequence** in space, for example left to right along a grid. If the order on the drawing matters, test this first. You may still need Dynamo or an add-in.
+!> Numbers are given in the order in which elements were **created or modified**, not by their position, for example left to right along a grid. If the order on the drawing matters, test this first. You may still need Dynamo or an add-in.
 T> Create a numbering template for structural foundations, with the partition by level and the prefix F. Then make a filter that shows any foundation without a Mark in red.
 `, quiz: [
  ['In a refurbishment, an existing beam is to be removed. What do you do?', ['Demolish it in the New Construction phase', 'Delete it', 'Hide it', 'Move it to another workset'], 'Demolishing keeps it in the existing drawings and shows it as removed.'],
@@ -324,6 +334,7 @@ A workset is a named group of elements. Use them to control **what is loaded and
 2. Check the active workset before you model.
 3. Synchronise every 30 to 60 minutes and before breaks. Write a short comment.
 4. Before you leave: synchronise, tick **relinquish** everything, close.
+{{openDlg}}
 !> Never open or edit the central file directly. Never copy it with Windows Explorer and carry on working in the copy, because the copy will still point to the original central model.
 !> Never work in an old local file. Make a fresh one each day.
 E> Agree zones: one person takes the frame, another the reinforcement of the core. Most "can't edit" messages are signs of unclear responsibilities and not software problems.
@@ -339,6 +350,7 @@ T> Enable worksharing on a copy of your practice model. Create the worksets abov
 Each discipline normally has its own model, linked into the others. In **Manage Links** you can reload, unload and set the reference type:
 - **Overlay**: not carried along when your model is linked elsewhere. A good default.
 - **Attachment**: carried along. This can produce duplicates and circular links.
+{{overlay}}
 ## Copy/Monitor
 Use it for levels and grids, and sometimes for columns or walls. Review changes with [[Collaborate > Coordinate > Coordination Review]].
 ## Interference check
@@ -395,7 +407,7 @@ T> Make a stepped pad footing with parameters for width, length and two thicknes
 ## Weekly health check
 1. **Warnings**: [[Manage > Inquiry > Warnings]]. Fix them in groups. Start with "identical instances in the same place", since these double your quantities.
 2. **Purge Unused**: remove unused families and types. Do it on milestones, not every day.
-3. **Audit**: tick Audit in the Open dialog for the central model from time to time.
+3. **Audit**: tick Audit in the Open dialog for the central model. Autodesk advises doing this weekly. Everyone else must be out of the model.
 4. **Views**: delete old working views.
 5. **CAD imports**: link rather than import, only in the view needed, and never explode.
 6. **Groups and in-place families**: count them. Many of them is a warning sign.
@@ -405,6 +417,7 @@ T> Make a stepped pad footing with parameters for width, length and two thicknes
 | Beam or column is slightly off axis | Bad analytical alignment |
 | Highlighted elements are joined but do not intersect | Wasted calculation |
 | Rebar is placed completely outside of its host | Missing steel in the drawings |
+{{worth}}
 E> Treat warnings like cracks. One is often harmless. A growing number tells you that something is moving.
 ## Graphics
 N> **Accelerated Graphics** is no longer a preview in 2027. It uses the graphics card for faster navigation. 2027.2 adds a **Vulkan** engine option for accelerated views.
@@ -445,6 +458,7 @@ N> Dynamo now runs on .NET 10, and new Python nodes use **PythonNet 3**. Test ol
 Structure often accounts for a large share of a building's embodied carbon, so this is your subject.
 N> Materials now have a **Carbon** tab with Carbon Database, Carbon Category and EC Coefficient. The updated material library is already mapped to **EC3** categories. A "Carbon Info" indicator lets you find materials with data.
 **Embodied carbon = quantity x coefficient.** For example, 100 m³ of concrete at 300 kg CO2e/m³ gives 30 tonnes CO2e.
+{{carbon}}
 Because rebar now has a calculated mass, reinforcement can be included in the estimate as well.
 !> Default coefficients are averages. For a real decision, use a product declaration (EPD) from the supplier.
 T> Ask Assistant how many structural columns are on one level, then check with a schedule. Then compare the carbon of a 200 mm and a 250 mm slab for one bay.

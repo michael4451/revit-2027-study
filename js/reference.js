@@ -3,6 +3,7 @@ const H = 'https://help.autodesk.com/cloudhelp/2027/ENU/Revit-WhatsNew/files/GUI
 /* [release, area, title, why it matters to a structural engineer, lesson, official page] */
 window.WHATSNEW = [
  ['2027', 'Concrete', 'Dedicated Concrete tab', 'Reinforcement tools moved here from the Structure tab. They still appear on the contextual tab of a selected host.', 'A3', '63DC1F33-8971-4815-9DB2-FDD22E0EDF04'],
+ ['2027', 'General', 'Options Bar removed', 'Its settings moved to the Properties palette and the ribbon. Older tutorials still point to it.', 'A3', '049762B4-F052-4F87-ACBD-BF757A26178E'],
  ['2027', 'Concrete', 'Custom spacing in rebar sets', 'One formula gives several spacing zones in a single set, for example 10x100; ?x200; 10x100.', 'D3', '270F08C4-E810-4725-8455-526356FB572B'],
  ['2027', 'Concrete', '3D path rebar distribution', 'Distributes one shape along 3D host edges, for curved bridges and tunnels.', 'D4', '82725F12-F6CB-418E-BC29-7287B8E42615'],
  ['2027', 'Concrete', 'Main bars driven by stirrups', 'Longitudinal bars follow an existing stirrup set or spiral and update with it.', 'D2', '5F9F2F4F-ADA0-4485-AD93-BE7D8A86AF53'],
@@ -27,14 +28,14 @@ window.WHATSNEW = [
  ['2027', 'General', '.NET 10', 'Add-ins may need an update. Check with vendors before you upgrade.', 'H4', '8D7A4715-EAF8-4BD1-BE78-061F900D0BCE'],
  ['2027.1', 'Concrete', 'Rebar placement in 3D views', 'Place standard shapes directly on highlighted host faces in 3D.', 'D2', 'AF4DC26C-B385-4F80-8BCF-58FCDF01C9A1'],
  ['2027.1', 'Analysis', 'Analytical elements at grids', 'Create analytical columns, beams and walls from grid lines.', 'F2', 'B888AFE8-9B4A-4665-A5DE-2D2BD5ECB950'],
- ['2027.1', 'Analysis', 'Redesigned Results Explorer', 'Clearer review of analysis results inside Revit.', 'F5', null],
+ ['2027.1', 'Analysis', 'Redesigned Results Explorer', 'Clearer review of analysis results inside Revit.', 'F5', '0F56FC3C-7BEE-45CE-96F0-D713991AF613'],
  ['2027.1', 'Steel', 'Member extension control', 'Extension handles work on members that have connections.', 'E2', '4E283E08-D557-4D8C-8C83-83C8D86B15BA'],
  ['2027.1', 'Steel', 'Annotation quality for steel', 'Dimensions and hidden lines survive the move to fabrication level.', 'E2', '40270DFE-F318-4700-A764-4590DE962EE0'],
  ['2027.2', 'Concrete', 'Presentation of spliced sets', 'Show only the middle bars across a whole splice chain.', 'D4', '069E54BE-DCD7-40C1-B6BF-99F3460936F8'],
- ['2027.2', 'Documentation', 'Tag by Example', 'Listed by Autodesk under 2027.2. Speeds up tagging.', 'G1', null],
+ ['2027.2', 'Documentation', 'Tag by Example', 'Select one tag and create matching tags on other elements, with a live preview.', 'G1', '0C4E7BAC-14BE-4C6E-BC12-61BF01307814'],
  ['2027.2', 'General', 'Assistant enhancements', 'Insights, recommended prompts and separate updates.', 'H5', 'E97A1CEE-567C-4DC4-A4F2-2FC13E28A401'],
  ['2027.3', 'Steel', 'Stiffeners in custom connections', 'Custom steel connections can now include stiffeners.', 'E2', '610C564F-0DD5-4AE2-B43E-41A844F13504'],
- ['2027.3', 'General', 'Assistant in Dynamo', 'Arrives with Dynamo 4.2.1 and helps to build graphs.', 'H5', null],
+ ['2027.3', 'General', 'Assistant in Dynamo', 'Arrives with Dynamo 4.2.1 and helps to build graphs.', 'H5', 'ECD5B134-5A8A-4223-9DBA-565D708A4F47'],
  ['2027.4', 'General', 'Dynamo 4.2.2', 'Faster graph building with Assistant. No structural items are listed for 2027.4.', 'H5', 'C07CEC0B-0B56-45DA-91CF-7EDD2309E3C5']
 ].map(r => ({ rel: r[0], area: r[1], t: r[2], d: r[3], lesson: r[4], url: r[5] ? H + r[5] + '.htm' : null }));
 
@@ -75,10 +76,11 @@ window.CARDS = [
  ['"?" in a spacing formula', 'The variable zone of a custom spacing formula. It absorbs changes in length.', 'D3'],
  ['3x100', 'Three spaces of 100 mm, which means four bars.', 'D3'],
  ['Area reinforcement', 'A two-way mat, top and bottom, controlled as one object in a slab or wall.', 'D4'],
- ['Morphed rebar', 'Free form transverse bars that change gradually between shapes along a member.', 'D4'],
+ ['Morphed rebar', 'A free form tool with two modes. By Rebar: main bars follow existing stirrups. Surface: bars follow curved faces and change gradually from first to last.', 'D4'],
  ['Partition', 'A numbering bucket. Identical bars share a number only within the same partition.', 'D5'],
  ['Reinforcement Mass', 'Total Bar Length x Bar Mass per Unit Length. Available for all bars in 2027.', 'D5'],
  ['Generic connection', 'A symbol showing that a steel connection exists, without plates or bolts.', 'E1'],
+ ['Primary member', 'The member of a steel connection that the others connect into. A filled circle marks it when you select the connection.', 'E1'],
  ['Cope', 'Material removed from a flange or web for clearance.', 'E2'],
  ['Analytical member', 'An independent line element for analysis: beam, column or general member.', 'F1'],
  ['Analytical panel', 'An independent surface element for analysis: floor, wall or cladding.', 'F1'],

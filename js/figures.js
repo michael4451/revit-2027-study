@@ -31,8 +31,8 @@
   F.ribbon = ['The parts of the window, simplified. Exact icons differ.', svg(700, 340, 'Layout of the Revit window',
     r(5, 5, 690, 330) + r(5, 5, 690, 26) + t(350, 23, 'Title bar and Autodesk Assistant', 's') +
     ['Structure', 'Concrete', 'Steel', 'Annotate', 'Analyze', 'Collaborate', 'View', 'Manage'].map((s, i) => t(50 + i * 86, 50, s, i === 1 ? 'b act' : 's')).join('') +
-    ln(5, 60, 695, 60) + t(350, 87, 'Ribbon: panels and commands of the active tab', 's') + ln(5, 105, 695, 105) + t(350, 121, 'Options Bar', 's') + ln(5, 128, 695, 128) +
-    r(5, 128, 150, 180) + t(80, 150, 'Properties', 'b') + t(80, 172, 'Type Selector', 's') + t(80, 192, 'Instance values', 's') +
+    ln(5, 60, 695, 60) + t(350, 87, 'Ribbon: panels and commands of the active tab', 's') + t(350, 112, 'A contextual tab appears while a command is active', 's') + ln(5, 128, 695, 128) +
+    r(5, 128, 150, 180) + t(80, 150, 'Properties', 'b') + t(80, 172, 'Type Selector', 's') + t(80, 192, 'Instance values', 's') + t(80, 226, 'New in 2027: the', 's act') + t(80, 246, 'command settings', 's act') + t(80, 266, 'are here too', 's act') +
     r(155, 128, 150, 180) + t(230, 150, 'Project Browser', 'b') + t(230, 172, 'Views, schedules', 's') + t(230, 192, 'Sheets, families', 's') +
     t(500, 205, 'Drawing area', 'b') + ln(305, 284, 695, 284) + t(500, 301, 'View Control Bar', 's') + ln(5, 308, 695, 308) + t(350, 326, 'Status bar: what Revit expects next', 's'))];
 

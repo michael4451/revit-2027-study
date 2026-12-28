@@ -1,12 +1,17 @@
 // Content and spacing checks. Run: node tools/check.js
 const fs = require('fs'), path = require('path'), assert = require('assert'), vm = require('vm');
 global.window = global; const root = path.join(__dirname, '..');
-for (const f of ['lessons-1', 'lessons-2', 'reference', 'tree', 'figures', 'practice-data']) vm.runInThisContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8'), f);
-const ids = new Set(LESSONS.map(l => l.id)); assert.equal(ids.size, LESSONS.length);
+for (const f of ['lessons-1', 'lessons-2', 'reference', 'tree', 'figures', 'dialogs', 'checks', 'practice-data']) vm.runInThisContext(fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8'), f);
+const ids = new Set(LESSONS.map(l => l.id)); assert.equal(ids.size, LESSONS.length); assert.deepEqual(Object.keys(CHECKS).sort(), [...ids].sort());
+const used = LESSONS.map(l => l.body).join(); Object.keys(FIG).forEach(f => assert(used.includes('{{' + f + '}}'), 'unused figure ' + f));
 for (const l of LESSONS) {
   assert(l.t && l.goal && l.quiz.length === 3, l.id);
   l.quiz.forEach(q => assert(q[1].length === 4 && new Set(q[1]).size === 4 && q[2], l.id + ' ' + q[0]));
   for (const m of l.body.matchAll(/\{\{(\w+)\}\}/g)) assert(FIG[m[1]] || INTERACTIVE[m[1]], 'figure ' + m[1]);
+  const [pages, open] = CHECKS[l.id]; assert(pages.length && Array.isArray(open), l.id + ' has no official pages');
+  pages.forEach(p => assert(p.length === 3 && /^[A-Za-z]+\/[0-9A-F-]{36}$/.test(p[1]), l.id + ' ' + p[0]));
+  assert.equal(new Set(pages.map(p => p[1])).size, pages.length, l.id);
+  assert(/\{\{\w+\}\}/.test(l.body), l.id + ' has no figure');
   let cols = 0;
   for (const s of l.body.split('\n')) {
     if (s[0] === '|') { const n = s.split('|').length; assert(!cols || n === cols, l.id + ' table: ' + s); cols = n; }

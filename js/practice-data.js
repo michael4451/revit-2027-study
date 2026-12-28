@@ -5,13 +5,13 @@
   /* ---------- 1. Find the command. A simplified ribbon: the commands structural engineers use most. ---------- */
   const RIBBON = {
     Structure: { Structure: ['Beam', 'Wall', 'Column', 'Floor', 'Truss', 'Brace', 'Beam System'], Connection: ['Connection'], Foundation: ['Isolated', 'Wall', 'Slab'], Opening: ['By Face', 'Shaft', 'Wall', 'Vertical'], Datum: ['Level', 'Grid'], 'Work Plane': ['Set', 'Ref Plane'] },
-    Concrete: { Reinforcement: ['Rebar', 'Path', 'Morphed'], 'Precast Settings': ['Configuration'] },
+    Concrete: { Reinforcement: ['Rebar', 'Path', 'Morphed', 'Cover'], Settings: ['Reinforcement Settings'], 'Precast Settings': ['Configuration'] },
     Steel: { Connection: ['Connection'], 'Fabrication Elements': ['Plate', 'Bolts', 'Welds'], 'Parametric Cuts': ['Cope', 'Miter'] },
     Insert: { Link: ['Link Revit', 'Link IFC', 'Link CAD'], 'Load from Library': ['Load Family'] },
     Annotate: { Dimension: ['Aligned', 'Spot Elevation'], Detail: ['Detail Line', 'Region'], Text: ['Text'], Tag: ['Tag by Category', 'Tag All', 'Beam Annotations'] },
-    Analyze: { 'Structural Analytical Model': ['Analytical Member', 'Analytical Panel', 'Analytical Automation', 'Loads', 'Boundary Conditions'], 'Structural Analysis': ['Robot Structural Analysis'] },
+    Analyze: { 'Structural Analytical Model': ['Analytical Member', 'Analytical Panel', 'Analytical Automation', 'Loads', 'Load Cases and Combinations', 'Boundary Conditions'], 'Structural Analysis': ['Robot Structural Analysis'] },
     Collaborate: { 'Manage Collaboration': ['Collaborate', 'Worksets'], Synchronize: ['Synchronize with Central', 'Reload Latest'], Coordinate: ['Copy/Monitor', 'Coordination Review', 'Interference Check'] },
-    View: { Graphics: ['View Templates', 'Visibility/Graphics', 'Filters'], Create: ['3D View', 'Section', 'Callout', 'Plan Views', 'Elevation', 'Drafting View', 'Schedules'], 'Sheet Composition': ['Sheet', 'Revisions'] },
+    View: { Graphics: ['View Templates', 'Visibility/Graphics', 'Filters'], Create: ['3D View', 'Section', 'Callout', 'Plan Views', 'Elevation', 'Drafting View', 'Schedules'], 'Sheet Composition': ['Sheet', 'Sheet Issues/Revisions'] },
     Manage: { Settings: ['Materials', 'Object Styles', 'Project Parameters', 'Project Units', 'Transfer Project Standards', 'Purge Unused', 'Structural Settings', 'Numbering'], 'Project Location': ['Coordinates'], Inquiry: ['Warnings'] }
   };
   /* [task, accepted paths, note, lesson] */
@@ -22,9 +22,9 @@
     ['Copy the architect\'s grids and watch them for changes.', ['Collaborate>Coordinate>Copy/Monitor'], 'Choose Select Link, then pick the architectural link.', 'B2'],
     ['Cut one opening through six slabs for a lift.', ['Structure>Opening>Shaft'], 'A shaft cuts every slab within its height.', 'C5'],
     ['Place a pad under each column.', ['Structure>Foundation>Isolated'], 'Then use At Columns to place many at once.', 'C4'],
-    ['Apply an area load to an analytical floor panel.', ['Analyze>Structural Analytical Model>Loads'], 'Choose the area load with a host, so it follows the panel.', 'F3'],
+    ['Apply an area load to an analytical floor panel.', ['Analyze>Structural Analytical Model>Loads'], 'Choose Area Load, then On Host, to load the whole panel.', 'F3'],
     ['Put a pinned support at a column base.', ['Analyze>Structural Analytical Model>Boundary Conditions'], 'Set the state to Pinned.', 'F3'],
-    ['Define load cases and combinations.', ['Manage>Settings>Structural Settings'], 'Load Cases and Load Combinations are tabs in this dialog.', 'F3'],
+    ['Define load cases and combinations.', ['Analyze>Structural Analytical Model>Load Cases and Combinations'], 'Older tutorials use Structural Settings. In 2027 that dialog only controls how load cases are displayed.', 'F3'],
     ['Connect a steel beam to a column.', ['Steel>Connection>Connection', 'Structure>Connection>Connection'], 'The tool is on both the Steel and the Structure tab.', 'E1'],
     ['Link the architect\'s Revit model.', ['Insert>Link>Link Revit'], 'Pin the link as soon as it is placed.', 'B1'],
     ['Check ducts against beams for clashes.', ['Collaborate>Coordinate>Interference Check'], 'Test small, meaningful pairs of categories.', 'H2'],
@@ -32,7 +32,7 @@
     ['Create a bending schedule.', ['View>Create>Schedules'], 'Choose Schedule/Quantities, then Structural Rebar.', 'D5'],
     ['Create a plan for a level you copied.', ['View>Create>Plan Views'], 'Copied levels do not get a plan automatically.', 'B2'],
     ['Fill a bay with equally spaced secondary beams.', ['Structure>Structure>Beam System'], 'The layout rule recalculates when the bay changes.', 'C2'],
-    ['Reinforce a tapered pier with stirrups that change shape gradually.', ['Concrete>Reinforcement>Morphed'], 'Morphed free form rebar changes gradually between shapes.', 'D4'],
+    ['Reinforce a curved pier with bars that change shape gradually from one end to the other.', ['Concrete>Reinforcement>Morphed'], 'Then choose Surface. Revit interpolates between the first and the last bar.', 'D4'],
     ['Open the link to Robot.', ['Analyze>Structural Analysis>Robot Structural Analysis'], 'Then choose Robot Structural Analysis Link.', 'F5'],
     ['See the list of problems Revit has found in the model.', ['Manage>Inquiry>Warnings'], 'Fix them in groups, starting with duplicates.', 'H4'],
     ['Set force units to kN.', ['Manage>Settings>Project Units'], 'Structural units have their own discipline in this dialog.', 'B1'],
@@ -52,9 +52,9 @@
       w: 'The framing hangs below its level, so the view range must reach below it. Moving the beams would make the model wrong just to fix a view.' },
     { t: 'The column went the wrong way', l: 'C1', q: 'You placed a column in the Level 1 plan. It should support Level 2, but it runs from Level 1 down to the foundation.',
       f: S('Column below Level 1 instead of above', level(50, 'Level 2') + level(120, 'Level 1') + level(205, 'Foundation') + r(298, 120, 24, 85, 'ac') + `<rect x="298" y="50" width="24" height="70" class="bx none dash"/>` + t(340, 90, 'should be here', 's', 'start') + t(340, 168, 'was placed here', 's', 'start')),
-      c: ['The Options Bar was set to Depth', 'The column is architectural', 'The grid is pinned', 'The view is in Coarse detail'],
+      c: ['The column was placed with Depth, not Height', 'The column is architectural', 'The grid is pinned', 'The view is in Coarse detail'],
       x: ['Set the base to Level 1 and the top to Level 2', 'Mirror the column', 'Move Level 1 down', 'Hide the lower part'],
-      w: 'Depth goes down from the current level and Height goes up. Correct the base and top constraints, and use Height for the next ones.' },
+      w: 'Depth goes down from the current level and Height goes up. Correct the base and top constraints, and set Height in Properties for the next ones.' },
     { t: 'A beam behaves like a cantilever', l: 'F2', q: 'In analysis, one end of a beam deflects a lot. The physical beam does reach the column.',
       f: S('Analytical beam that stops short of the column node', ln(150, 40, 150, 200, 'ac thick') + ln(470, 40, 470, 200, 'ac thick') + ln(150, 80, 440, 80, 'ac thick') + dot(150, 80) + dot(470, 80) + dot(440, 80, 'ac') + t(440, 62, '40 mm', 'b act', 'end') + t(310, 120, 'analytical member', 's')),
       c: ['The analytical ends do not share a node', 'The steel grade is wrong', 'The load case has no name', 'The beam has no tag'],
@@ -130,7 +130,7 @@
     { t: 'From physical model to Robot', l: 'F5', s: ['Clean up the physical model', 'Run Physical to Analytical', 'Check the nodes and close gaps', 'Add loads and supports', 'Send the model to Robot', 'Compare the self-weight reactions with a hand calculation', 'Design members and update Revit'], w: 'Connectivity comes before loads, because later repairs can disturb loads. Verify before you design.' },
     { t: 'Start a structural project', l: 'B1', s: ['Start from the structural template', 'Link the architect\'s model', 'Pin the link', 'Copy/Monitor the levels and grids', 'Place columns on the grids'], w: 'Pin the link before you copy anything from it, so that your datums cannot start from a moved reference.' },
     { t: 'Reinforce a run of similar beams', l: 'D2', s: ['Set the cover types to your code', 'Place one stirrup in the first beam', 'Give it a layout rule to make a set', 'Add the main bars in the stirrup corners', 'Propagate the cage to the other beams', 'Check the bending schedule'], w: 'Cover comes first, because bars snap to it. Stirrups come before main bars, because the main bars sit in their corners.' },
-    { t: 'Make a steel connection', l: 'E1', s: ['Settle the member sizes', 'Load the connection types you need', 'Place the connection, picking the primary member first', 'Edit the plate, bolts and welds', 'Check the finished joint in Fine detail'], w: 'Changing a member size after connecting can break the connection.' },
+    { t: 'Make a steel connection', l: 'E1', s: ['Settle the member sizes', 'Load the connection types you need', 'Place the connection', 'Check which member is primary', 'Edit the plate, bolts and welds', 'Check the finished joint in Fine detail'], w: 'Changing a member size after connecting can break the connection. Set the primary member before you edit plates and copes, because they depend on it.' },
     { t: 'Build a parametric family', l: 'H3', s: ['Choose the right family template', 'Draw the reference planes', 'Dimension the planes and add parameters', 'Flex the planes', 'Model the solids and lock them to the planes', 'Load it into a test project'], w: 'If you flex before you add solids, you find a bad constraint while it is still easy to repair.' },
     { t: 'A day in a workshared model', l: 'H1', s: ['Open with a new local file', 'Check the active workset', 'Model your changes', 'Synchronize with Central and relinquish', 'Close Revit'], w: 'Start fresh, and release your elements before you leave, so that nobody is blocked.' },
     { t: 'Carry wind to the frame', l: 'F4', s: ['Check the primary analytical frame', 'Create panels on the façade', 'Set the panel role to Cladding', 'Split the panels at the pressure zones', 'Apply the area loads', 'Check base shear against pressure x area'], w: 'If you split before loading, each zone gets its own load from the start.' }

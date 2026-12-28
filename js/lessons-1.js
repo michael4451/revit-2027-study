@@ -53,6 +53,7 @@ Suppose 40 beams are 300 x 600 and one needs to be 300 x 700. Do not edit the ty
 1. Select the beam and click **Edit Type** in the Properties palette.
 2. Click **Duplicate** and name it by size.
 3. Change the dimension, then click OK. Only the selected beam uses the new type.
+{{typeDlg}}
 ## Three kinds of family
 - **System families**: walls, floors, levels, grids, foundation slabs. They live inside the project and cannot be saved as separate files. Copy them between projects with [[Manage > Settings > Transfer Project Standards]].
 - **Loadable families**: beams, columns, isolated footings, tags, title blocks. They are RFA files loaded into the project.
@@ -74,14 +75,16 @@ T> Select any beam and read the Properties palette from top to bottom. Name its 
 - **Type Selector**: the drop-down at the top of Properties.
 - **Project Browser**: all views, schedules, sheets, families and links.
 - **View Control Bar**: scale, detail level, visual style, crop, temporary hide and reveal hidden.
-- **Options Bar**: settings for the active command. Beginners miss it, and it often holds the setting they need.
+- **Settings for the active command**: in the Properties palette and on the contextual ribbon tab. Beginners miss them, so look there before you click in the drawing.
 - **Status bar**: tells you what Revit expects next. Read it when stuck.
+{{propsPal}}
+N> The **Options Bar is gone** in 2027. Its settings moved to the Properties palette and the ribbon. Older tutorials, and many Autodesk Help pages and videos, still tell you to look on the Options Bar.
 ## Where structural work lives
 | Tab | What you find there |
 | **Structure** | Beams, columns, floors, walls, foundations, trusses, braces, openings, reference planes |
-| **Concrete** | Rebar, Path and Morphed rebar, plus precast tools |
+| **Concrete** | Rebar, Path and Morphed rebar, cover, reinforcement settings, plus precast tools |
 | **Steel** | Connections, fabrication elements, modifiers and cuts |
-| **Analyze** | Analytical members and panels, automation, loads, supports, Robot link |
+| **Analyze** | Analytical members and panels, automation, loads, load cases and combinations, supports, Robot link |
 | **Annotate** | Dimensions, tags, text, detail lines |
 | **View** | Sections, callouts, schedules, sheets, templates |
 | **Manage** | Units, materials, parameters, structural settings, numbering |
@@ -103,6 +106,7 @@ T> Open Options and confirm that Structure, Concrete, Steel and Analyze are all 
 ## Selection
 - **Left to right** drag: a window that selects only what is fully inside.
 - **Right to left** drag: a crossing that selects everything it touches.
+{{selectBox}}
 - **Tab** before clicking: cycles through overlapping elements and chains of joined walls or beams.
 - **Ctrl + click** adds. **Shift + click** removes.
 - **SA**: select all instances of the same type in the project.
@@ -148,6 +152,7 @@ Ask whether two elements of the same type could ever need different values. If y
 1. Go to [[Manage > Settings > Project Parameters]].
 2. Choose project or shared, then name it and set the discipline and data type.
 3. Choose type or instance, and tick the categories that need it.
+{{paramDlg}}
 ## Formulas
 Formulas work in families, in global parameters and in schedule calculated values.
 - Unit-aware: a force divided by an area gives a stress, and mismatched units are rejected.
@@ -199,7 +204,7 @@ Levels are horizontal planes that host elements. Grids are vertical planes that 
 ## Copy/Monitor the architect's datums
 1. [[Collaborate > Coordinate > Copy/Monitor > Select Link]], then pick the link.
 2. Choose **Copy**, tick **Multiple**, and select the levels and grids.
-3. Click the small Finish on the Options Bar, then the green Finish.
+3. Click **Finish** for the selection, then the green **Finish** on the Copy/Monitor tab. Up to 2026, Multiple and the first Finish were on the Options Bar.
 Your copies now watch the originals. If the architect moves a grid, you get a **Coordination Review** warning and decide what to do. Nothing in your model moves without you.
 E> The architect's level may be FFL while you need SSL. The Copy/Monitor options let you set an offset for copied levels, for example -50 mm for finishes, so the monitored relationship is still kept.
 N> In 2027.1, grids can create **analytical** members and panels directly. A clean grid now pays off in analysis as well (lesson F2).
@@ -218,11 +223,15 @@ A plan is a horizontal cut with a depth. Four planes control it. Move the slider
 - **Cut by the cut plane**: drawn with heavy cut lines.
 - **Below the cut, above Bottom**: drawn in projection.
 - **Between Bottom and View Depth**: drawn in the **<Beyond>** line style.
-- **Above the cut plane**: generally not shown. A few categories have special rules.
+- **Above the cut plane**: not shown, except windows, casework and generic models.
 Open it from the view's Properties, or type **VR**.
+{{rangeDlg}}
+## Two exceptions worth knowing
+- **Floors** just below the range are still drawn in projection, down to about 1.22 m (4 feet) below Bottom. This is why a slab can show while the beams under it do not.
+- **Low walls**, under about 2 m (6 feet) with an unconnected top, are not drawn as cut, even if the cut plane passes through them.
 E> In a structural plan, the floor framing sits **below** its own level, because beam tops align with the slab or level. Bottom and View Depth must reach below the level or the beams disappear.
 ## Discipline
-A view's **Discipline** property changes behaviour. Set to **Structural**, it hides walls that are not marked as bearing and shows beams under a slab as hidden lines. If an architect's partition is missing from your plan, this is why.
+A view's **Discipline** property changes behaviour. Set to **Structural**, it hides non-structural walls and shows beams under a slab as hidden lines. If an architect's partition is missing from your plan, this is why.
 ## Detail level
 | Level | Steel beam in plan |
 | Coarse | Single line |
@@ -251,13 +260,14 @@ T> In a structural plan, set Bottom and View Depth to 0 and look for the beams. 
 Use **structural** columns, from [[Structure > Structure > Column]] or **CL**. Architectural columns are finishes or cladding. They have no analytical role and do not belong in your frame.
 ## Placing
 1. Start **CL** and choose the type. Load more with **Load Family** if needed.
-2. On the Options Bar check **Height** or **Depth**. This is the classic trap.
-3. Set the level it reaches.
+2. In the **Properties palette**, check **Height** or **Depth**. This is the classic trap. Up to 2026 it was on the Options Bar.
+3. Set the level it reaches, or Unconnected and a height.
 4. Click a point, or use **At Grids** and select many grids to fill every intersection. Press Space to rotate before placing.
 | Setting | The column goes |
 | **Depth** (often the default for structural) | **Down** from the current plan |
 | **Height** | **Up** from the current plan |
 !> If you place a column and see nothing or a warning that it is not visible, it probably went downwards. Check Depth and Height.
+{{colPlace}}
 ## Constraints
 A column has a **base level + offset** and a **top level + offset**. Use offsets for base plates and pour breaks rather than extra levels.
 **Attach Top/Base** joins a column end to a beam, slab, footing or roof, so it follows sloping geometry.
@@ -279,7 +289,7 @@ T> On your 3 x 4 grid, place 400 x 400 concrete columns with At Grids from the b
 { id: 'C2', t: 'Beams, bracing and beam systems', goal: 'Frame a floor quickly and control the exact position of every beam.', body: `
 ## Placing beams
 1. Open the structural plan of the **floor being supported**, then type **BM**.
-2. Choose the type and check **Placement Plane** on the Options Bar.
+2. Choose the type. Before you click, check the **Placement Plane** and **Structural Usage** in Properties or on the ribbon. Up to 2026 they were on the Options Bar.
 3. Click end to end, or use **On Grids** to place a beam between every column on the selected grids.
 Place girders first, then secondary beams. Revit joins ends to the supports it finds, so the order gives clean connections.
 ## Where the beam actually sits
@@ -313,7 +323,8 @@ T> Frame Level 1: girders with On Grids, then a beam system with a maximum spaci
 3. Set the **span direction** (the edge with parallel marks), then finish.
 The slab's **top face** sits at the level and its thickness goes down.
 ## Layers and function
-A floor or wall type is a stack of layers, each with a function such as Structure, Substrate or Finish, separated by **core boundaries**. The core is the structural part.
+A floor or wall type is a stack of layers, each with a function such as Structure, Substrate or Finish, separated by **core boundaries**. The core is the structural part. To see the layers, click **Edit Type**, then **Edit** beside Structure.
+{{layers}}
 N> The analytical automation can now use only the **physical core layer thickness**, so a 200 mm slab with 60 mm of finishes can be analysed as 200 mm. This makes correct layer functions an engineering matter.
 ## Metal deck
 Assign the function **Structural Deck** to a layer, then choose a deck profile and "Bound Layer Above" or "Standalone Deck". Ribs show in sections at medium or fine detail. The span direction symbol sets the rib direction.
@@ -321,9 +332,9 @@ Assign the function **Structural Deck** to a layer, then choose a deck profile a
 - **Slope arrow** in the sketch for one plane.
 - **Modify Sub Elements** for drainage falls. Tick **Variable** for a layer to keep the underside flat.
 ## Structural walls
-Place with [[Structure > Structure > Wall > Wall: Structural]]. As with columns, check **Depth or Height**.
+Place with [[Structure > Structure > Wall > Wall: Structural]]. As with columns, check **Depth or Height** before you draw.
 | Structural Usage | Meaning |
-| Non-bearing | A partition. Hidden in Structural views |
+| Non-bearing | A partition: **Structural** is not ticked. Hidden in Structural views |
 | Bearing | Carries vertical load |
 | Shear | Carries lateral load |
 | Structural combined | More than one role |
@@ -392,9 +403,9 @@ Rebar is hosted. It belongs to a concrete element and is positioned relative to 
 {{cover}}
 ## Before you place a single bar
 1. Check that the host is structural and has a **concrete** material.
-2. Define your **cover types**, for example Interior 25 mm, Exterior 40 mm, Cast against ground 75 mm. Take the values from your design code and exposure class.
-3. Assign cover to hosts, for the whole element or for one face at a time.
-4. Review the **Reinforcement Settings** dialog. Several options must be decided **before any rebar exists**, such as whether hooks are included in the shape definition.
+2. Define your **cover types** in [[Concrete > Reinforcement > Cover]], then **Edit Settings**, for example Interior 25 mm, Exterior 40 mm, Cast against ground 75 mm. Take the values from your design code and exposure class.
+3. Assign cover to hosts with the same tool, for the whole element or for one face at a time.
+4. Review [[Concrete > Settings > Reinforcement Settings]]. Several options must be decided **before any rebar exists**, such as whether hooks are included in the shape definition.
 5. Load the rebar **shapes** and check the bar **types** for your national standard: diameters, bend diameters, hook lengths.
 ## How cover behaves
 - A new, sketched or dragged bar snaps to the cover when its axis is within half a bar diameter of it.
@@ -420,6 +431,7 @@ Start with [[Concrete > Reinforcement > Rebar]]. The Rebar Shape Browser opens o
 ## Placement plane and orientation
 - **Plane**: current work plane, near cover or far cover.
 - **Orientation**: parallel to work plane, parallel to cover, or perpendicular to cover.
+{{rebarTab}}
 A typical beam, starting in a **cross-section** view:
 1. Section through the beam. Start Rebar and pick the closed stirrup shape.
 2. Orientation: **parallel to work plane**. Hover over the beam and click. Press Space to rotate the hook position.
@@ -427,7 +439,7 @@ A typical beam, starting in a **cross-section** view:
 4. Switch to a straight bar. Orientation: **perpendicular to cover**. Click near a corner of the stirrup, and the bar snaps to it.
 5. Repeat for the top and bottom bars, then check in a long section.
 N> 2027.1 lets you place shape-driven bars **directly in a 3D view**. Valid host faces highlight, and **Tab** cycles between overlapping hosts. It covers longitudinal bars, and stirrups in beams and columns.
-N> You can now create **longitudinal bars driven by existing transverse rebar**. Select a stirrup set or a spiral, and the main bars follow it when it changes. This suits tapered or curved members.
+N> You can now create **longitudinal bars driven by existing transverse rebar**. Click [[Concrete > Reinforcement > Morphed]], choose **By Rebar**, then select a stirrup set or a spiral. The main bars follow it when it changes. This suits tapered or curved members.
 ## Shape-driven or free form?
 - **Shape-driven** bars match a named shape in the browser. Use them for most work.
 - **Free form** bars follow surfaces. Use them for geometry that changes along its length (lesson D4).
@@ -435,9 +447,9 @@ N> You can now create **longitudinal bars driven by existing transverse rebar**.
 - **Pick New Host** moves a bar's ownership to another element.
 - **Edit Constraints** shows what each bar segment is tied to, so you can choose another target.
 - **Propagate Rebar** copies a complete cage to similar hosts and adapts it.
-- The **Visibility States** of a bar let you show it unobscured in chosen views.
+- The **View Visibility States** of a bar let you show it unobscured in chosen views.
 E> Detail one good typical beam, then **propagate** it. Detailing each beam from the start is slow and gives inconsistent cages.
-!> If your bars are invisible, set the view to Fine detail, and turn on "unobscured" for that view in the bar's Visibility States.
+!> If your bars are invisible, set the view to Fine detail, and turn on "unobscured" for that view in the bar's View Visibility States.
 T> Reinforce one beam: stirrups, 3 bottom bars, 2 top bars. Then propagate the cage to the next bay.
 `, quiz: [
  ['You are in a beam cross-section and want main bars running along the beam. Which orientation?', ['Perpendicular to cover', 'Parallel to work plane', 'Parallel to cover', 'Any'], 'The bar runs out of the section plane, so it is perpendicular.'],
@@ -467,6 +479,7 @@ The **?** marks the variable zone that absorbs changes in length. Any remainder 
 ## In Revit
 1. Select the set. In Properties, set **Layout Rule** to Custom Spacing.
 2. Enter the **Layout Formula**.
+{{layoutPal}}
 3. To reverse it, right-click and choose **Flip Rebar Set**.
 4. Tag it with **Spacing Summary**, or use Detailed Spacing Summary.
 !> "3x100" means 3 **spaces**, which is 4 bars, not 3.
@@ -486,9 +499,10 @@ Look for these on the **Concrete** tab. Some 2027 Help pages still give the old 
 Area and path systems are controlled as one object. **Remove System** turns them into separate sets when you need special editing, but you cannot go back afterwards.
 ## Free form tools
 | Tool | Use |
-| **Path** (free form) | Bars distributed along a path or surface |
-| **Morphed** | Transverse bars that change gradually between different shapes along a member |
-| **Free form: aligned / surface** | Bars that follow a host's faces |
+| **Path** | Planar bars distributed along a path: one identical shape, or bars that take their shape from the host |
+| **Morphed > By Rebar** | Longitudinal bars that follow existing stirrups or a spiral (lesson D2) |
+| **Morphed > Surface** | Bars along curved faces. Revit interpolates between the first and the last bar, so the shape changes gradually |
+{{freeForm}}
 N> **3D Path Rebar Shape Distribution**: an identical shape is distributed along a 3D path made from one or more host edges. It is meant for double-curved hosts such as bridges and tunnels. Place the main bar in a section or plan, then select the host edges. The set follows changes to the host, accepts custom spacing formulas and can be split.
 ## Splices
 **Splice Rebar** breaks a bar into lengths with laps while keeping the pieces related. You control the lap length, position and stagger.
@@ -508,6 +522,7 @@ T> Reinforce one slab bay with area reinforcement, and add path reinforcement ov
 ## How numbering works
 Bars that match in **type, size, shape and material** share a number **within the same partition**. A partition is a bucket, for example "Level 1 Beams". Numbering restarts in each one.
 N> The old rebar numbering method is gone. Rebar now uses the central tool at [[Manage > Settings > Numbering]]. Templates for rebar, couplers and fabric sheets are created automatically, and this also happens when you upgrade an older project.
+{{barList}}
 ## What you can do now
 - Partition by the **Partition** parameter (the default) or by another one, such as **Host Category**.
 - Set start values, digits, prefixes and suffixes.
