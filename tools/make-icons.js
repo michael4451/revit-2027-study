@@ -1,19 +1,19 @@
-// Draws the app icon (a small building model) and writes PNG files. Run: node tools/make-icons.js
+// Draws the app icon (a letter R built like a structure) and writes PNG files. Run: node tools/make-icons.js
 const z = require('zlib'), fs = require('fs'), path = require('path');
 const crc = b => { let c = ~0; for (const x of b) { c ^= x; for (let k = 0; k < 8; k++) c = c & 1 ? c >>> 1 ^ 0xedb88320 : c >>> 1; } return ~c >>> 0; };
 const chunk = (t, d) => { const l = Buffer.alloc(4), b = Buffer.concat([Buffer.from(t), d]), c = Buffer.alloc(4); l.writeUInt32BE(d.length); c.writeUInt32BE(crc(b)); return Buffer.concat([l, b, c]); };
-/* Isometric boxes, painted back to front. x runs right and down, y left and down, z up. */
-const S = .104, MID = 1.92, faces = [];
-const at = (x, y, z) => [.5 + (x - y) * .8660254 * S, .5 + ((x + y) / 2 - z + MID - 1.5) * S];
-const box = (x, y, z, a, b, c, [top, left, right]) => faces.push(
-  [top, at(x, y, z + c), at(x + a, y, z + c), at(x + a, y + b, z + c), at(x, y + b, z + c)],
-  [left, at(x, y + b, z), at(x + a, y + b, z), at(x + a, y + b, z + c), at(x, y + b, z + c)],
-  [right, at(x + a, y, z), at(x + a, y + b, z), at(x + a, y + b, z + c), at(x + a, y, z + c)]);
-const LEFT = [169, 196, 255], RIGHT = [107, 149, 245], ROOF = [[255, 255, 255], LEFT, RIGHT], FLOOR = [[214, 226, 255], LEFT, RIGHT];
-const PICKED = [[255, 221, 150], [255, 200, 87], [240, 160, 40]]; // one column stands out, like a selected element
-const slab = (z, k) => box(-.25, -.25, z, 3.5, 3.5, .38, k);
-const columns = (z, front) => [[0, 0], [2.5, 0], [0, 2.5], [2.5, 2.5]].forEach(([x, y], i) => box(x, y, z, .5, .5, 1.35, i === 3 ? front : FLOOR));
-slab(0, FLOOR); columns(.38, FLOOR); slab(1.73, FLOOR); columns(2.11, PICKED); slab(3.46, ROOF);
+/* An extruded letter R, seen in isometric view: column, beams and an orange brace. x runs right, y up. An original drawing, not Autodesk's logo. */
+const S = .082, D = 1, faces = [];
+const at = ([x, y], d = 0) => [.5 + (x - 2.45 + d - D / 2) * .8660254 * S, .5 + (3 - y + (x - 2.45) / 2 - (d - D / 2) / 2) * S];
+const WHITE = [255, 255, 255], TOP = [196, 214, 255], SIDE = [107, 149, 245], AMBER = [255, 190, 70], BROWN = [222, 138, 28];
+const J = [3.9, 2.3], K = [2.5, 2.3], leg = [J, [5, 0], [3.6, 0], K];
+const outer = [[0, 0], [0, 6], [4, 6], [4.9, 5.1], [4.9, 3.2], J, K, [1.2, 2.3], [1.2, 0]], hole = [[1.2, 3.4], [3.7, 3.4], [3.7, 4.9], [1.2, 4.9]];
+/* Only edges that face up or right show their depth. All loops run clockwise, holes the other way. */
+const sides = (loop, c) => loop.forEach((p, i) => { const q = loop[(i + 1) % loop.length], nx = q[1] - p[1], ny = p[0] - q[0];
+  if (-nx - ny > 0 && !(c && p === K)) faces.push([c || (ny && Math.abs(ny) > Math.abs(nx) ? TOP : nx && ny ? [152, 182, 250] : SIDE), at(p), at(q), at(q, D), at(p, D)]); });
+sides(outer.filter(p => p !== J && p !== K).toSpliced(5, 0, J)); sides(hole); sides(leg, BROWN);
+const ring = [...outer, outer[0], ...hole, hole[0]];
+faces.push([WHITE, ...ring.map(p => at(p))], [AMBER, ...leg.map(p => at(p))]);
 const inside = (x, y, p) => { let r = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) r = !r; return r; };
 faces.reverse();
 const colour = (x, y) => { const f = faces.find(([, ...p]) => inside(x, y, p)); return f ? f[0] : [37 - 17 * y, 96 - 36 * y, 224 - 66 * y]; }; // unit square
