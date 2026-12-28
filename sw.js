@@ -1,5 +1,5 @@
 /* Change VERSION whenever any file changes, so that installed copies update. */
-const VERSION = '6';
+const VERSION = '7';
 const PREFIX = 'revit2027-study-', CACHE = PREFIX + VERSION;
 const FILES = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'js/lessons-1.js', 'js/lessons-2.js', 'js/reference.js', 'js/tree.js', 'js/figures.js', 'js/dialogs.js', 'js/checks.js', 'js/practice-data.js', 'js/practice.js', 'js/app.js', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
